@@ -69,7 +69,7 @@ Obtain your numeric Telegram user ID privately. Add it to the `owners` table in 
 INSERT INTO owners (telegram_id) VALUES ('YOUR_TELEGRAM_NUMERIC_ID');
 ```
 
-Do not publish real owner IDs or user records.
+Do not publish real owner IDs or user records. If you use the private-chat-specific command, configure `TIARA_SPECIAL_CHAT_ID` in Worker variables; keep the real group ID out of the public repository.
 
 ## 7. Подключить webhook
 
