@@ -1,37 +1,47 @@
-# TIARA Telegram Bot
+# TIARA
 
-Open-source source code for the TIARA Telegram bot.
+**TIARA** is an open-source Telegram runway/show management bot by INFOREST.
 
-## Runtime
+🌐 Website: https://tiara.inforest.site  
+📖 Installation guide: https://tiara.inforest.site/install  
+💻 Source code: https://github.com/mADEByQueenka/main-script/tree/main/tiara
 
-- Cloudflare Workers (ES modules)
-- Cloudflare D1 database, bound as `DB`
-- Telegram Bot API webhook
+## Features in the current source
 
-## Required Worker bindings
+- Show creation and scheduling.
+- Model lists and reservations.
+- Hoster roles and owner tools.
+- Group/channel notifications and scheduled reminders.
+- AI provider integration (optional).
+- Optional Roblox account linking.
 
-| Binding | Type | Purpose |
-| --- | --- | --- |
-| `BOT_TOKEN` | Secret text | Telegram bot token |
-| `TIARA_WEBHOOK_SECRET` | Secret text | Telegram webhook secret token |
-| `DB` | D1 database | Persistent bot data |
-| `AI` | Workers AI | Optional AI responses |
-| `GROQ_API_KEY` | Secret text | Optional Groq provider |
-| `OPENROUTER_API_KEY` | Secret text | Optional OpenRouter provider |
-| `ROBLOX_CLIENT_SECRET` | Secret text | Optional Roblox OAuth |
+## Technology
 
-Never commit real credentials, webhook secrets, or private user data.
+- Cloudflare Workers (JavaScript ES modules)
+- Cloudflare D1 (SQLite)
+- Telegram Bot API webhooks
+- Cloudflare Cron Triggers
 
-## Deployment
+## Repository contents
 
-1. Create a Cloudflare Worker using `worker.js` as the entry point.
-2. Create a D1 database and bind it as `DB`.
-3. Configure the bindings listed above as needed.
-4. Configure the Telegram webhook to point to `/telegram/webhook`, with the configured `TIARA_WEBHOOK_SECRET`.
-5. Apply the database schema/migrations for the bot version you deploy.
+- `worker.js` — bot Worker source.
+- `schema.sql` — database schema without production records.
+- `INSTALL.md` — step-by-step installation.
+- `wrangler.toml.example` — safe configuration template.
+- `LICENSE` — MIT License.
 
-The production instance may use additional account-level configuration and existing D1 data not included in this repository.
+## Quick start
+
+Read [INSTALL.md](./INSTALL.md) before deploying. In short: create a Telegram bot with @BotFather, create a Cloudflare Worker and D1 database, apply `schema.sql`, configure the `DB` binding and secrets, then deploy with Wrangler.
+
+## Security
+
+Never commit bot tokens, webhook secrets, API keys, numeric owner IDs, private user data, reservation lists or production database exports. Use your own D1 database and secrets. Keep test and production environments separate.
+
+## Multi-agency status
+
+The currently published bot source is designed around the existing TIARA/Atelier Siphions workflow. Full multi-agency data isolation and administrator-approved agency provisioning are not yet implemented. Do not assume agencies are isolated until that feature is released and documented.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT — see [LICENSE](./LICENSE).
