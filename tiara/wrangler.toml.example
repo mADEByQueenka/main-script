@@ -10,6 +10,10 @@ binding = "DB"
 database_name = "tiara-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 
+# Optional private group configuration. Set this only if the feature is needed.
+[vars]
+TIARA_SPECIAL_CHAT_ID = ""
+
 # Optional: enable only if you use Cloudflare Workers AI.
 # [ai]
 # binding = "AI"
