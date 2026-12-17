@@ -53,7 +53,7 @@ jobs:
         working-directory: desktop-macos
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg zip --x64 --arm64
+        run: npx electron-builder --mac dmg zip --x64 --arm64 --publish never
       - name: Verify
         working-directory: desktop-macos
         run: |
