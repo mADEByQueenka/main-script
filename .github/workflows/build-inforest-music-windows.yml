@@ -1,0 +1,114 @@
+name: Build and publish INFOREST Music for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop-macos/**"
+      - ".github/workflows/build-inforest-music-windows.yml"
+
+concurrency:
+  group: inforest-music-windows-release
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows x64 and ARM64 installers
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop-macos/package.json
+
+      - name: Install dependencies
+        working-directory: desktop-macos
+        run: npm install --no-audit --no-fund
+
+      - name: Check JavaScript syntax
+        working-directory: desktop-macos
+        run: npm run check
+
+      - name: Build Windows x64 installer
+        working-directory: desktop-macos
+        run: npx electron-builder --win nsis --x64
+
+      - name: Build Windows ARM64 installer
+        working-directory: desktop-macos
+        run: npx electron-builder --win nsis --arm64
+
+      - name: Verify both installers
+        working-directory: desktop-macos
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $x64 = "dist/INFOREST-Music-Setup-1.0.0-x64.exe"
+          $arm64 = "dist/INFOREST-Music-Setup-1.0.0-arm64.exe"
+          if (!(Test-Path $x64) -or (Get-Item $x64).Length -lt 1) { throw "Missing x64 installer" }
+          if (!(Test-Path $arm64) -or (Get-Item $arm64).Length -lt 1) { throw "Missing ARM64 installer" }
+          Get-Item $x64, $arm64 | Select-Object Name, Length
+
+      - name: Upload Windows x64 installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: INFOREST-Music-Windows-x64
+          path: desktop-macos/dist/INFOREST-Music-Setup-1.0.0-x64.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Windows ARM64 installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: INFOREST-Music-Windows-arm64
+          path: desktop-macos/dist/INFOREST-Music-Setup-1.0.0-arm64.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish Windows download links
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Windows x64 installer
+        uses: actions/download-artifact@v4
+        with:
+          name: INFOREST-Music-Windows-x64
+          path: dist
+
+      - name: Download Windows ARM64 installer
+        uses: actions/download-artifact@v4
+        with:
+          name: INFOREST-Music-Windows-arm64
+          path: dist
+
+      - name: Verify release files
+        run: |
+          set -euo pipefail
+          test -s dist/INFOREST-Music-Setup-1.0.0-x64.exe
+          test -s dist/INFOREST-Music-Setup-1.0.0-arm64.exe
+
+      - name: Publish GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.0-windows"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.exe --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" dist/*.exe \
+              --repo "${{ github.repository }}" \
+              --title "INFOREST Music 1.0.0 for Windows" \
+              --notes "Windows installers for Intel/AMD x64 and ARM64."
+          fi
