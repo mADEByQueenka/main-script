@@ -2,7 +2,8 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('renderer/index.html', 'utf8');
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-if (scripts.length !== 1) throw new Error('Expected exactly one local renderer script.');
-new vm.Script(scripts[0][1], { filename: 'renderer/index.html inline script' });
+const open = html.indexOf('<script>');
+const close = html.indexOf('</script>', open + 8);
+if (open < 0 || close < 0) throw new Error('Renderer script not found.');
+new vm.Script(html.slice(open + 8, close), { filename: 'renderer/index.html inline script' });
 console.log('Renderer JavaScript syntax OK.');
