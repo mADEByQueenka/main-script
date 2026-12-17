@@ -116,7 +116,11 @@
         }
       ],
       "artifactName": "INFOREST-Music-${version}-${arch}.${ext}",
-      "icon": "assets"
+      "icon": "assets",
+      "maintainer": "info@inforest.site",
+      "synopsis": "INFOREST Music desktop player"
     }
-  }
+  },
+  "author": "INFOREST <info@inforest.site>",
+  "homepage": "https://music.inforest.site/"
 }
