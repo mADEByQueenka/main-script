@@ -16,7 +16,6 @@
   "devDependencies": {
     "electron": "45.8.1",
     "electron-builder": "26.18.1",
-    "electron-updater": "^6.6.2",
     "sharp": "^0.34.5",
     "png-to-ico": "^2.1.8"
   },
@@ -122,5 +121,8 @@
     }
   },
   "author": "INFOREST <info@inforest.site>",
-  "homepage": "https://music.inforest.site/"
+  "homepage": "https://music.inforest.site/",
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  }
 }
