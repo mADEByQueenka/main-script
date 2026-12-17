@@ -54,10 +54,10 @@ import java.util.regex.Pattern;
 
 public final class MainActivity extends AppCompatActivity {
     private static final String BASE = "https://music.inforest.site";
-    private static final int BG = Color.rgb(9, 13, 24);
-    private static final int PANEL = Color.rgb(19, 29, 47);
-    private static final int BLUE = Color.rgb(132, 190, 255);
-    private static final int MUTED = Color.rgb(145, 160, 183);
+    private static final int BG = Color.rgb(7, 11, 22);
+    private static final int PANEL = Color.rgb(16, 29, 52);
+    private static final int BLUE = Color.rgb(155, 202, 255);
+    private static final int MUTED = Color.rgb(158, 175, 202);
 
     private final ExecutorService io = Executors.newFixedThreadPool(4);
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -110,7 +110,7 @@ public final class MainActivity extends AppCompatActivity {
     private void buildLayout() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(BG);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.rgb(7,11,22), Color.rgb(11,24,46), Color.rgb(7,12,25)}));
         root.setPadding(dp(16), dp(14), dp(16), dp(8));
 
         LinearLayout header = new LinearLayout(this);
@@ -134,7 +134,7 @@ public final class MainActivity extends AppCompatActivity {
         search.setHint("Трек, артист или альбом");
         search.setTextSize(14);
         search.setPadding(dp(14), 0, dp(14), 0);
-        search.setBackground(round(PANEL, 14));
+        search.setBackground(glass(14));
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         root.addView(search, new LinearLayout.LayoutParams(-1, dp(46)));
         search.addTextChangedListener(new android.text.TextWatcher() {
@@ -142,7 +142,7 @@ public final class MainActivity extends AppCompatActivity {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 if (searchTask != null) handler.removeCallbacks(searchTask);
                 final String q = s.toString().trim();
-                if (q.length() < 2) return;
+                if (q.length() < 2) { if ("search".equals(currentTab)) showTab("home"); return; }
                 searchTask = () -> runSearch(q);
                 handler.postDelayed(searchTask, 350);
             }
@@ -160,7 +160,7 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout mini = new LinearLayout(this);
         mini.setGravity(Gravity.CENTER_VERTICAL);
         mini.setPadding(dp(10), dp(8), dp(10), dp(8));
-        mini.setBackground(round(PANEL, 18));
+        mini.setBackground(glass(18));
         playerCover = new ImageView(this);
         playerCover.setImageResource(R.drawable.ic_music);
         mini.addView(playerCover, new LinearLayout.LayoutParams(dp(46), dp(46)));
@@ -569,11 +569,11 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
-    private GradientDrawable round(int color, int radius) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(28,255,255,255)); return d; }
-    private LinearLayout panel() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(14),dp(14),dp(14),dp(14)); l.setBackground(round(PANEL,20)); return l; }
+    private GradientDrawable glass(int radius) { GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.argb(232,28,49,82),Color.argb(218,12,23,43)}); d.setCornerRadius(dp(radius)); d.setStroke(dp(1),Color.argb(48,145,190,255)); return d; }\n    private GradientDrawable round(int color, int radius) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(28,255,255,255)); return d; }
+    private LinearLayout panel() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(14),dp(14),dp(14),dp(14)); l.setBackground(glass(20)); return l; }
     private TextView text(String value, int size, int color, boolean bold) { TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t; }
-    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(Color.WHITE); b.setAllCaps(false); b.setBackground(round(Color.rgb(35,57,85),13)); return b; }
-    private TextView empty(String value) { TextView t = text(value,13,MUTED,false); t.setGravity(Gravity.CENTER); t.setPadding(dp(16),dp(28),dp(16),dp(28)); t.setBackground(round(PANEL,16)); return t; }
+    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(Color.rgb(7,23,46)); b.setAllCaps(false); GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.rgb(182,217,255), Color.rgb(83,120,206)}); bg.setCornerRadius(dp(13)); bg.setStroke(dp(1), Color.argb(55,220,239,255)); b.setBackground(bg); return b; }
+    private TextView empty(String value) { TextView t = text(value,13,MUTED,false); t.setGravity(Gravity.CENTER); t.setPadding(dp(16),dp(28),dp(16),dp(28)); t.setBackground(glass(16)); return t; }
     private LinearLayout.LayoutParams marginTop(int dp) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.topMargin = dp(dp); return p; }
 
     @Override protected void onDestroy() {
