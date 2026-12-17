@@ -64,94 +64,35 @@ a{color:inherit}.brand,.logo{letter-spacing:.18em;font-weight:900}.brand span,.a
 /* Accessible mobile navigation */
 .menu-toggle{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:#ffffff10;color:inherit;font:inherit;font-size:20px;cursor:pointer}
 @media(max-width:740px){.nav{gap:8px}.menu-toggle{display:inline-flex}.links{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:18px;background:rgba(8,26,49,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 18px 48px #0006}.links.is-open{display:flex}.links a{padding:11px 12px;border-radius:12px}.links a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.lang{white-space:nowrap}.brand{font-size:14px;letter-spacing:.08em}}
+</style><style id="inforest-apple-design">
+:root{color-scheme:dark;--if-bg:#080d18;--if-ink:#f4f7fc;--if-muted:#a8b4c6;--if-line:rgba(215,228,255,.12);--if-accent:#9bbcff;--if-accent-strong:#7ea8ff;--if-surface:rgba(18,27,45,.88);--if-control:rgba(255,255,255,.075);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif}
+html{background:var(--if-bg)!important;scroll-behavior:smooth;scroll-padding-top:96px}
+body{min-width:320px;background:radial-gradient(ellipse at 76% -12%,rgba(83,132,255,.18),transparent 42%),radial-gradient(ellipse at 5% 48%,rgba(30,151,185,.10),transparent 38%),var(--if-bg)!important;color:var(--if-ink)!important;font-family:inherit!important;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,h4{color:var(--if-ink)!important;font-family:inherit!important;font-weight:650!important;letter-spacing:-.052em!important;text-wrap:balance}
+p,.muted,.description,.subtitle{color:var(--if-muted)}
+a{color:inherit;text-decoration:none;text-underline-offset:4px}
+a:hover{color:#c3d8ff}
+header,.nav,.navbar,.topbar,.top,.toolbar,.sidebar,.side,.menu,[role=tablist]{background:rgba(12,19,33,.82)!important;border:1px solid var(--if-line)!important;border-radius:20px!important;backdrop-filter:blur(18px) saturate(135%)!important;-webkit-backdrop-filter:blur(18px) saturate(135%)!important;box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)!important}
+.card,.tile,.panel,.stat,.feature,.widget,.metric,.project,.country,.region,.lesson,.schedule,.homework,.profile,.release,.artist,.notice,.player,.dock,.mission,.banner,.auth-card,.modal,.wave,.promo{background:var(--if-surface)!important;border:1px solid var(--if-line)!important;border-radius:21px!important;color:var(--if-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 14px 36px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.035)!important}
+button,.btn,.button,a.button,.cta,[role=button]{min-height:44px;border:1px solid rgba(198,218,255,.18)!important;border-radius:999px!important;background:var(--if-control)!important;color:var(--if-ink)!important;font:600 14px/1.2 inherit;box-shadow:none!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important}
+button:hover,.btn:hover,.button:hover,a.button:hover,.cta:hover,[role=button]:hover{background:rgba(157,188,255,.14)!important;border-color:rgba(157,188,255,.34)!important}
+button.primary,.btn.primary,.button.primary,.btn-primary,.button-primary,.primary,[type=submit],.send,.cta.primary{background:linear-gradient(180deg,#c6dcff,#8fb5ff)!important;border-color:rgba(214,231,255,.7)!important;color:#0a1427!important;box-shadow:0 6px 18px rgba(91,137,231,.18)!important}
+input,textarea,select{min-height:42px;border:1px solid rgba(198,218,255,.16)!important;border-radius:13px!important;background:rgba(7,13,24,.88)!important;color:var(--if-ink)!important;font:inherit!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#8492a8!important}
+:focus-visible{outline:2px solid #9bbcff!important;outline-offset:3px!important}
+::selection{background:rgba(125,170,255,.32);color:#fff}
+pre,code{border-radius:10px;background:rgba(4,9,18,.72);color:#dce8ff}
+table{border-collapse:separate;border-spacing:0;border-color:var(--if-line)}
+hr{border:0;border-top:1px solid var(--if-line)}
+img,video{max-width:100%;height:auto}
+@media(max-width:760px){header,.nav,.navbar,.topbar,.top,.toolbar{border-radius:16px!important}.card,.tile,.panel,.stat,.feature,.widget,.metric,.project,.country,.region,.lesson,.schedule,.homework,.profile,.release,.artist,.notice,.player,.dock,.mission,.banner,.auth-card,.modal,.wave,.promo{border-radius:17px!important}button,.btn,.button,a.button,.cta,[role=button]{min-height:46px}}
+@media(prefers-reduced-transparency:reduce){header,.nav,.navbar,.topbar,.top,.toolbar,.sidebar,.side,.menu,[role=tablist]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#111b2d!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><header class="nav"><a class="brand" href="#">INFO<b>REST</b> <span style="font-weight:400;color:#dbeaff">EUROPE</span></a><nav class="links" id="primaryNav"><a href="#mission" data-i="nav1">Mission</a><a href="#priorities" data-i="nav2">Priorities</a><a href="#contact" data-i="nav3">Contact</a></nav><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">☰</button><button class="lang" id="lang">RU / EN</button></header><main><section class="hero wrap"><div><div class="eyebrow" data-i="eyebrow">INFOREST INITIATIVE · EUROPE</div><h1>SAVE<br><span>EUROPE.</span></h1><p class="lead" data-i="lead">A shared commitment to a greener, cleaner and more resilient Europe. We bring environmental awareness and practical action into focus.</p><a class="btn" href="#mission" data-i="cta">Explore the initiative ↗</a></div><div class="globe" aria-label="Blue planet illustration"></div></section><section class="section wrap" id="mission"><div class="eyebrow" data-i="mEyebrow">OUR MISSION</div><h2 data-i="mTitle">A stronger future<br>starts together.</h2><p class="lead" data-i="mText">Europe's natural heritage connects us across borders. Protecting it calls for knowledge, responsibility and cooperation between communities.</p></section><section class="section wrap" id="priorities"><div class="eyebrow" data-i="pEyebrow">FOCUS AREAS</div><h2 data-i="pTitle">Protect what<br>connects us.</h2><div class="cards"><article class="card"><small>01 / LAND</small><h3 data-i="c1t">Living landscapes</h3><p data-i="c1p">Care for forests, habitats and biodiversity across the continent.</p></article><article class="card"><small>02 / WATER</small><h3 data-i="c2t">Healthy waters</h3><p data-i="c2p">Raise awareness of rivers, lakes, seas and the value of clean water.</p></article><article class="card"><small>03 / PEOPLE</small><h3 data-i="c3t">Shared responsibility</h3><p data-i="c3p">Connect people through environmental education and local action.</p></article></div></section><section class="section wrap"><div class="banner"><div class="eyebrow" data-i="bEyebrow">ONE CONTINENT · ONE SHARED HOME</div><h2 data-i="bTitle">The future is<br>in our hands.</h2><p class="muted" data-i="bText">Discover, learn and help make environmental care part of everyday life.</p><a class="btn" href="mailto:info@inforest.site" data-i="bCta">Contact INFOREST ↗</a></div></section></main><footer id="contact" class="wrap"><span>© 2026 INFOREST INITIATIVE — EUROPE</span><span>info@inforest.site</span></footer><script>
 const T={en:{nav1:"Mission",nav2:"Priorities",nav3:"Contact",eyebrow:"INFOREST INITIATIVE · EUROPE",lead:"A shared commitment to a greener, cleaner and more resilient Europe. We bring environmental awareness and practical action into focus.",cta:"Explore the initiative ↗",mEyebrow:"OUR MISSION",mTitle:"A stronger future\nstarts together.",mText:"Europe's natural heritage connects us across borders. Protecting it calls for knowledge, responsibility and cooperation between communities.",pEyebrow:"FOCUS AREAS",pTitle:"Protect what\nconnects us.",c1t:"Living landscapes",c1p:"Care for forests, habitats and biodiversity across the continent.",c2t:"Healthy waters",c2p:"Raise awareness of rivers, lakes, seas and the value of clean water.",c3t:"Shared responsibility",c3p:"Connect people through environmental education and local action.",bEyebrow:"ONE CONTINENT · ONE SHARED HOME",bTitle:"The future is\nin our hands.",bText:"Discover, learn and help make environmental care part of everyday life.",bCta:"Contact INFOREST ↗"},ru:{nav1:"Миссия",nav2:"Приоритеты",nav3:"Контакты",eyebrow:"ИНИЦИАТИВА INFOREST · ЕВРОПА",lead:"Общее стремление к более зелёной, чистой и устойчивой Европе. Мы объединяем экологические знания и реальные действия.",cta:"Об инициативе ↗",mEyebrow:"НАША МИССИЯ",mTitle:"Сильное будущее\nначинается вместе.",mText:"Природное наследие Европы объединяет нас вне зависимости от границ. Его защита требует знаний, ответственности и сотрудничества.",pEyebrow:"НАШИ ПРИОРИТЕТЫ",pTitle:"Защищаем то,\nчто нас объединяет.",c1t:"Живые ландшафты",c1p:"Забота о лесах, природных территориях и биоразнообразии Европы.",c2t:"Чистая вода",c2p:"Внимание к рекам, озёрам, морям и ценности чистой воды.",c3t:"Общая ответственность",c3p:"Объединение людей через экологическое просвещение и местные инициативы.",bEyebrow:"ОДИН КОНТИНЕНТ · ОБЩИЙ ДОМ",bTitle:"Будущее —\nв наших руках.",bText:"Узнавайте новое и помогайте сделать заботу о природе частью повседневной жизни.",bCta:"Связаться с INFOREST ↗"}};let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ru":"en";document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(T[lang][k])e.textContent=T[lang][k]});document.getElementById("lang").textContent=lang==="en"?"RU / EN":"EN / RU"};</script>
 <script>
 (()=>{const nav=document.getElementById("primaryNav"),button=document.getElementById("menuToggle");if(!nav||!button)return;const close=()=>{nav.classList.remove("is-open");button.setAttribute("aria-expanded","false");button.textContent="☰"};button.addEventListener("click",()=>{const open=!nav.classList.contains("is-open");nav.classList.toggle("is-open",open);button.setAttribute("aria-expanded",String(open));button.textContent=open?"×":"☰"});nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",close));document.addEventListener("keydown",event=>{if(event.key==="Escape")close()})})();
 </script>
-<script>
-(() => {
-  const selectors = {
-    tabs: 'nav, .navlinks, .links, .sidebar nav, .tabs, [role="tablist"]',
-    button: 'button, .btn, a.button, a.primary, [role="button"]',
-    panel: '.card, .panel, .glass, .mission, .banner, .modal, .player, .stat, .feature, .wave, .auth-card, .hero, .notice, .side, .topbar, .nav'
-  };
-  let frame = 0;
-  let started = false;
-  const apply = () => {
-    frame = 0;
-    document.querySelectorAll(selectors.tabs).forEach(el => {
-      if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'tabs');
-    });
-    document.querySelectorAll(selectors.button).forEach(el => {
-      if (!el.hasAttribute('data-glass') && !el.closest('[data-glass="tabs"]')) el.setAttribute('data-glass', 'button');
-    });
-    document.querySelectorAll(selectors.panel).forEach(el => {
-      if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'panel');
-    });
-    document.querySelectorAll('[data-glass]:not([data-glass-ready])').forEach(el => {
-      el.style.setProperty('--glass-bezel', '18');
-      el.style.setProperty('--glass-depth', '30');
-      el.style.setProperty('--glass-gap', '7');
-      el.style.setProperty('--glass-blur', '3');
-      el.style.setProperty('--glass-saturate', '1.35');
-      el.style.setProperty('--glass-shine', '.24');
-      el.style.setProperty('--glass-shade', '.09');
-      el.setAttribute('data-glass-ready', '');
-    });
-    window.LiquidGlass?.auto?.();
-  };
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(apply);
-  };
-  const load = () => {
-    if (started || !document.body) return;
-    started = true;
-    schedule();
-    const observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true });
-  };
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js';
-  script.async = true;
-  script.onload = load;
-  script.onerror = () => {
-    document.documentElement.classList.add('liquid-glass-fallback');
-    load();
-  };
-  document.head.appendChild(script);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', load, { once: true });
-  } else {
-    load();
-  }
-})();
-</script>
-<style>
-@media (prefers-reduced-transparency: reduce) {
-  [data-glass] { --glass-amount: 0; background-color: var(--glass-solid, rgba(24,30,45,.92)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-glass="tabs"], [data-glass="button"], [data-glass="switch"], [data-glass="slider"] { --glass-drop-speed: 0; }
-}
 
-/* Liquid Glass fallback + accessible interaction states */
-[data-glass="tabs"], [data-glass="panel"], [data-glass="button"] {
-  border-color: var(--glass-border, rgba(210,240,255,.20));
-  background-image: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  backdrop-filter: blur(26px) saturate(165%);
-  box-shadow: inset 0 1px rgba(255,255,255,.20), 0 16px 42px rgba(0,0,0,.13);
-}
-[data-glass="button"] { transition: transform .18s ease, border-color .18s ease, filter .18s ease; }
-[data-glass="button"]:hover { transform: translateY(-1px); filter: brightness(1.08); }
-[data-glass]:focus-visible { outline: 2px solid var(--glass-focus, #9df8f2); outline-offset: 3px; }
-@media (prefers-reduced-transparency: reduce) {
-  [data-glass] { -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; background-color: var(--glass-solid, rgba(10,25,42,.94)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-glass] { transition: none !important; }
-}
 
-</style>
 </body></html>
