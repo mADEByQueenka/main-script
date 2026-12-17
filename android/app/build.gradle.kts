@@ -6,7 +6,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "site.inforest.music"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 35
         versionCode = 5
         versionName = "1.0.4"
