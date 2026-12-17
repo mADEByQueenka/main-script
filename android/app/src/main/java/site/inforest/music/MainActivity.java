@@ -23,6 +23,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -562,6 +563,7 @@ public final class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void toast(String message) { Toast.makeText(this, message == null || message.isEmpty() ? "Не удалось выполнить действие" : message, Toast.LENGTH_SHORT).show(); }
     private String enc(String s) { try { return URLEncoder.encode(s, "UTF-8"); } catch (Exception e) { return ""; } }
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
     private GradientDrawable round(int color, int radius) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(28,255,255,255)); return d; }
