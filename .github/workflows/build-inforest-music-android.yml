@@ -48,9 +48,9 @@ jobs:
           path: dist
       - name: Publish APK
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           TAG="v1.0.1"
-          gh release create "$TAG" --repo "\${{ github.repository }}" --title "INFOREST Music 1.0.1" --notes "Windows, macOS, Linux and Android builds." || true
-          gh release upload "$TAG" dist/*.apk --repo "\${{ github.repository }}" --clobber
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.1" --notes "Windows, macOS, Linux and Android builds." || true
+          gh release upload "$TAG" dist/*.apk --repo "${{ github.repository }}" --clobber
