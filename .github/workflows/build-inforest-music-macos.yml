@@ -49,11 +49,26 @@ jobs:
       - name: Check source
         working-directory: desktop-macos
         run: npm run check
-      - name: Build Intel and Apple Silicon
+      - name: Build Intel DMG and ZIP
         working-directory: desktop-macos
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+        run: |
+          set -euo pipefail
+          npx electron-builder --mac dmg zip --x64 --publish never
+      - name: Detach any leftover build image
+        if: always()
+        run: |
+          for device in $(hdiutil info | awk '/\/dev\/disk[0-9]+/ {print $1}'); do
+            hdiutil detach "$device" -force >/dev/null 2>&1 || true
+          done
+      - name: Build Apple Silicon DMG and ZIP
+        working-directory: desktop-macos
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          set -euo pipefail
+          npx electron-builder --mac dmg zip --arm64 --publish never
       - name: Verify
         working-directory: desktop-macos
         run: |
