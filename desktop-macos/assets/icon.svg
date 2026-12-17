@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142d5c"/><stop offset=".52" stop-color="#1767b8"/><stop offset="1" stop-color="#64c8f4"/></linearGradient>
+ <radialGradient id="shine" cx=".28" cy=".12" r=".9"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="note" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d5f3ff"/></linearGradient>
+</defs>
+<rect x="36" y="36" width="952" height="952" rx="228" fill="url(#bg)"/>
+<rect x="36" y="36" width="952" height="952" rx="228" fill="url(#shine)"/>
+<path d="M624 232v422c0 90-65 150-157 150-76 0-132-42-132-104 0-70 69-120 160-120 25 0 48 4 69 12V348l264-56v322c0 90-65 150-157 150-76 0-132-42-132-104 0-70 69-120 160-120 25 0 48 4 69 12V414l-144 30V232z" fill="url(#note)" transform="translate(-8 -10)"/>
+<path d="M170 760c112 92 244 140 390 140 112 0 211-27 300-82" fill="none" stroke="#c9f2ff" stroke-opacity=".28" stroke-width="24" stroke-linecap="round"/>
+</svg>
