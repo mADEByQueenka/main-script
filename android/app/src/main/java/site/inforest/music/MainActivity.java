@@ -1,0 +1,580 @@
+package site.inforest.music;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public final class MainActivity extends AppCompatActivity {
+    private static final String BASE = "https://music.inforest.site";
+    private static final int BG = Color.rgb(9, 13, 24);
+    private static final int PANEL = Color.rgb(19, 29, 47);
+    private static final int BLUE = Color.rgb(132, 190, 255);
+    private static final int MUTED = Color.rgb(145, 160, 183);
+
+    private final ExecutorService io = Executors.newFixedThreadPool(4);
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private SharedPreferences prefs;
+    private ExoPlayer player;
+    private LinearLayout content;
+    private TextView pageTitle, playerTitle, playerArtist, playPause, status;
+    private ImageView playerCover;
+    private SeekBar seek;
+    private EditText search;
+    private ScrollView scroll;
+    private JSONArray tracks = new JSONArray(), albums = new JSONArray(), artists = new JSONArray();
+    private JSONArray queue = new JSONArray();
+    private int queueIndex = -1;
+    private JSONObject currentTrack;
+    private final Set<String> favorites = new HashSet<>();
+    private final List<LyricLine> lyricLines = new ArrayList<>();
+    private final List<TextView> lyricViews = new ArrayList<>();
+    private int activeLyric = -1;
+    private String currentTab = "home";
+    private Runnable searchTask;
+    private boolean seeking = false;
+
+    private static final class LyricLine {
+        final long atMs;
+        final String text;
+        LyricLine(long atMs, String text) { this.atMs = atMs; this.text = text; }
+    }
+
+    @Override public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+        prefs = getSharedPreferences("inforest_music", MODE_PRIVATE);
+        favorites.addAll(prefs.getStringSet("favorites", Collections.emptySet()));
+        player = new ExoPlayer.Builder(this).build();
+        player.addListener(new Player.Listener() {
+            @Override public void onIsPlayingChanged(boolean isPlaying) {
+                if (playPause != null) playPause.setText(isPlaying ? "Ⅱ" : "▶");
+            }
+            @Override public void onPlaybackStateChanged(int state) { updateTimeline(); }
+        });
+        buildLayout();
+        restoreCachedCatalog();
+        loadCatalog();
+        checkForUpdate();
+        handler.post(tick);
+    }
+
+    private void buildLayout() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(BG);
+        root.setPadding(dp(16), dp(14), dp(16), dp(8));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        TextView logo = text("INFOREST", 12, Color.WHITE, true);
+        logo.setLetterSpacing(0.12f);
+        header.addView(logo, new LinearLayout.LayoutParams(0, dp(36), 1));
+        status = text("Подключаемся…", 11, MUTED, false);
+        header.addView(status);
+        root.addView(header);
+
+        pageTitle = text("Слушать", 30, Color.WHITE, true);
+        pageTitle.setPadding(0, dp(14), 0, dp(12));
+        root.addView(pageTitle);
+
+        search = new EditText(this);
+        search.setSingleLine(true);
+        search.setTextColor(Color.WHITE);
+        search.setHintTextColor(MUTED);
+        search.setHint("Трек, артист или альбом");
+        search.setTextSize(14);
+        search.setPadding(dp(14), 0, dp(14), 0);
+        search.setBackground(round(PANEL, 14));
+        search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        root.addView(search, new LinearLayout.LayoutParams(-1, dp(46)));
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (searchTask != null) handler.removeCallbacks(searchTask);
+                final String q = s.toString().trim();
+                if (q.length() < 2) return;
+                searchTask = () -> runSearch(q);
+                handler.postDelayed(searchTask, 350);
+            }
+            @Override public void afterTextChanged(android.text.Editable e) {}
+        });
+
+        scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(0, dp(14), 0, dp(18));
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout mini = new LinearLayout(this);
+        mini.setGravity(Gravity.CENTER_VERTICAL);
+        mini.setPadding(dp(10), dp(8), dp(10), dp(8));
+        mini.setBackground(round(PANEL, 18));
+        playerCover = new ImageView(this);
+        playerCover.setImageResource(R.drawable.ic_music);
+        mini.addView(playerCover, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        LinearLayout meta = new LinearLayout(this);
+        meta.setOrientation(LinearLayout.VERTICAL);
+        meta.setPadding(dp(10), 0, dp(6), 0);
+        playerTitle = text("INFOREST Music", 13, Color.WHITE, true);
+        playerArtist = text("Выбери композицию", 11, MUTED, false);
+        meta.addView(playerTitle);
+        meta.addView(playerArtist);
+        mini.addView(meta, new LinearLayout.LayoutParams(0, -2, 1));
+        Button prev = button("⏮");
+        Button next = button("⏭");
+        playPause = text("▶", 20, Color.WHITE, true);
+        playPause.setGravity(Gravity.CENTER);
+        prev.setOnClickListener(v -> playIndex(queueIndex - 1));
+        next.setOnClickListener(v -> playIndex(queueIndex + 1));
+        playPause.setOnClickListener(v -> togglePlayback());
+        mini.addView(prev, new LinearLayout.LayoutParams(dp(38), dp(42)));
+        mini.addView(playPause, new LinearLayout.LayoutParams(dp(38), dp(42)));
+        mini.addView(next, new LinearLayout.LayoutParams(dp(38), dp(42)));
+        root.addView(mini);
+
+        seek = new SeekBar(this);
+        seek.setMax(1000);
+        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                if (fromUser && player.getDuration() > 0) seeking = true;
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { seeking = true; }
+            @Override public void onStopTrackingTouch(SeekBar bar) {
+                if (player.getDuration() > 0) player.seekTo(player.getDuration() * bar.getProgress() / 1000L);
+                seeking = false;
+            }
+        });
+        root.addView(seek, new LinearLayout.LayoutParams(-1, dp(25)));
+
+        LinearLayout nav = new LinearLayout(this);
+        nav.setGravity(Gravity.CENTER);
+        String[] tabs = {"Слушать", "Поиск", "Моя музыка"};
+        String[] ids = {"home", "search", "library"};
+        for (int i = 0; i < tabs.length; i++) {
+            final String id = ids[i];
+            Button b = button(tabs[i]);
+            b.setOnClickListener(v -> showTab(id));
+            nav.addView(b, new LinearLayout.LayoutParams(0, dp(42), 1));
+        }
+        root.addView(nav);
+        setContentView(root);
+    }
+
+    private void restoreCachedCatalog() {
+        String cached = prefs.getString("catalog", null);
+        if (cached == null) return;
+        try {
+            JSONObject data = new JSONObject(cached);
+            tracks = data.optJSONArray("tracks") == null ? new JSONArray() : data.optJSONArray("tracks");
+            albums = data.optJSONArray("albums") == null ? new JSONArray() : data.optJSONArray("albums");
+            artists = data.optJSONArray("artists") == null ? new JSONArray() : data.optJSONArray("artists");
+            renderHome();
+        } catch (Exception ignored) {}
+    }
+
+    private void loadCatalog() {
+        io.execute(() -> {
+            try {
+                JSONObject data = getJson("/v1/catalog/home");
+                JSONArray newTracks = data.optJSONArray("tracks");
+                JSONArray newAlbums = data.optJSONArray("albums");
+                JSONArray newArtists = data.optJSONArray("artists");
+                runOnUiThread(() -> {
+                    tracks = newTracks == null ? new JSONArray() : newTracks;
+                    albums = newAlbums == null ? new JSONArray() : newAlbums;
+                    artists = newArtists == null ? new JSONArray() : newArtists;
+                    prefs.edit().putString("catalog", data.toString()).apply();
+                    status.setText("Подключено");
+                    status.setTextColor(Color.rgb(112, 220, 167));
+                    if ("home".equals(currentTab)) renderHome();
+                    prefetchLyrics();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> status.setText("Нет соединения"));
+            }
+        });
+    }
+
+    private void renderHome() {
+        content.removeAllViews();
+        LinearLayout hero = panel();
+        TextView eyebrow = text("НЕЗАВИСИМАЯ МУЗЫКАЛЬНАЯ ПЛАТФОРМА", 10, BLUE, true);
+        TextView heading = text("Твоя музыка.\\nТвоё пространство.", 29, Color.WHITE, true);
+        TextView copy = text("Открывай новые релизы независимых артистов, собирай любимые треки и слушай музыку без лишних экранов.", 13, MUTED, false);
+        Button listen = button("▶  Слушать новинки");
+        listen.setOnClickListener(v -> { if (tracks.length() > 0) playTrackAt(0, tracks); });
+        hero.addView(eyebrow);
+        hero.addView(heading, marginTop(8));
+        hero.addView(copy, marginTop(8));
+        hero.addView(listen, marginTop(12));
+        content.addView(hero);
+
+        addSectionTitle("Новые релизы", "Свежие треки из каталога INFOREST");
+        addTracks(tracks);
+        if (albums.length() > 0) {
+            addSectionTitle("Альбомы", "Релизы независимых артистов");
+            addCards(albums, true);
+        }
+        if (artists.length() > 0) {
+            addSectionTitle("Артисты", "Открывай новых авторов");
+            addCards(artists, false);
+        }
+    }
+
+    private void addSectionTitle(String title, String subtitle) {
+        TextView h = text(title, 20, Color.WHITE, true);
+        content.addView(h, marginTop(22));
+        TextView sub = text(subtitle, 11, MUTED, false);
+        content.addView(sub, marginTop(3));
+    }
+
+    private void addTracks(JSONArray list) {
+        if (list == null || list.length() == 0) {
+            content.addView(empty("В каталоге пока нет опубликованных композиций."), marginTop(8));
+            return;
+        }
+        LinearLayout box = panel();
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject track = list.optJSONObject(i);
+            if (track != null) box.addView(trackRow(track, list, i));
+        }
+        content.addView(box, marginTop(9));
+    }
+
+    private View trackRow(JSONObject track, JSONArray list, int index) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(5), dp(8), dp(5), dp(8));
+        ImageView cover = new ImageView(this);
+        cover.setImageResource(R.drawable.ic_music);
+        cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        row.addView(cover, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        String coverUrl = track.optString("cover_url", "");
+        if (!coverUrl.isEmpty()) loadImage(BASE + coverUrl, cover);
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setPadding(dp(10), 0, dp(5), 0);
+        TextView title = text(track.optString("title", "Без названия"), 13, Color.WHITE, true);
+        TextView artist = text(track.optString("artist_name", "Артист"), 11, MUTED, false);
+        info.addView(title);
+        info.addView(artist, marginTop(4));
+        row.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+        Button play = button("▶");
+        play.setOnClickListener(v -> playTrackAt(index, list));
+        row.addView(play, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        return row;
+    }
+
+    private void addCards(JSONArray list, boolean isAlbum) {
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject item = list.optJSONObject(i);
+            if (item == null) continue;
+            LinearLayout card = panel();
+            ImageView image = new ImageView(this);
+            image.setImageResource(R.drawable.ic_music);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            card.addView(image, new LinearLayout.LayoutParams(dp(110), dp(110)));
+            String imagePath = item.optString("cover_url", "");
+            if (!imagePath.isEmpty()) loadImage(BASE + imagePath, image);
+            TextView title = text(isAlbum ? item.optString("title") : item.optString("artist_name"), 13, Color.WHITE, true);
+            TextView subtitle = text(isAlbum ? item.optString("artist_name") : "Артист INFOREST", 11, MUTED, false);
+            card.addView(title, marginTop(8));
+            card.addView(subtitle, marginTop(3));
+            content.addView(card, marginTop(8));
+        }
+    }
+
+    private void runSearch(String query) {
+        io.execute(() -> {
+            try {
+                JSONObject result = getJson("/v1/search?q=" + enc(query));
+                JSONArray found = result.optJSONArray("tracks");
+                runOnUiThread(() -> {
+                    currentTab = "search";
+                    pageTitle.setText("Результаты поиска");
+                    content.removeAllViews();
+                    content.addView(text("«" + query + "»", 20, Color.WHITE, true));
+                    addTracks(found == null ? new JSONArray() : found);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> toast(e.getMessage()));
+            }
+        });
+    }
+
+    private void showTab(String tab) {
+        currentTab = tab;
+        if ("home".equals(tab)) { pageTitle.setText("Слушать"); renderHome(); return; }
+        if ("search".equals(tab)) { pageTitle.setText("Поиск"); content.removeAllViews(); content.addView(empty("Введи название композиции или артиста в строке поиска.")); return; }
+        pageTitle.setText("Моя музыка");
+        content.removeAllViews();
+        JSONArray saved = new JSONArray();
+        for (int i = 0; i < tracks.length(); i++) {
+            JSONObject t = tracks.optJSONObject(i);
+            if (t != null && favorites.contains(t.optString("id"))) saved.put(t);
+        }
+        addSectionTitle("Избранное", saved.length() + " треков");
+        addTracks(saved);
+    }
+
+    private void playTrackAt(int index, JSONArray list) {
+        if (list == null || index < 0 || index >= list.length()) return;
+        queue = list;
+        queueIndex = index;
+        currentTrack = list.optJSONObject(index);
+        if (currentTrack == null) return;
+        String id = currentTrack.optString("id");
+        String title = currentTrack.optString("title", "Без названия");
+        String artist = currentTrack.optString("artist_name", "Артист");
+        playerTitle.setText(title);
+        playerArtist.setText(artist);
+        player.setMediaItem(MediaItem.fromUri(BASE + "/v1/tracks/" + Uri.encode(id) + "/stream"));
+        player.prepare();
+        player.play();
+        loadLyrics(currentTrack);
+    }
+
+    private void playIndex(int index) {
+        if (queue.length() == 0) return;
+        int n = (index + queue.length()) % queue.length();
+        playTrackAt(n, queue);
+    }
+
+    private void togglePlayback() {
+        if (player.isPlaying()) player.pause();
+        else if (player.getMediaItemCount() > 0) player.play();
+    }
+
+    private void prefetchLyrics() {
+        for (int i = 0; i < Math.min(tracks.length(), 24); i++) {
+            JSONObject track = tracks.optJSONObject(i);
+            if (track == null) continue;
+            final String id = track.optString("id");
+            if (prefs.contains("lyrics_" + id)) continue;
+            final String title = track.optString("title"), artist = track.optString("artist_name");
+            io.execute(() -> {
+                try {
+                    String path = "/v1/lyrics?trackId=" + enc(id) + "&title=" + enc(title) + "&artist=" + enc(artist);
+                    JSONObject data = getJson(path);
+                    if (data.has("syncedLyrics") || data.has("plainLyrics")) prefs.edit().putString("lyrics_" + id, data.toString()).apply();
+                } catch (Exception ignored) {}
+            });
+        }
+    }
+
+    private void loadLyrics(JSONObject track) {
+        if (track == null) return;
+        String id = track.optString("id");
+        String cached = prefs.getString("lyrics_" + id, null);
+        if (cached != null) {
+            try { renderLyrics(new JSONObject(cached), track); } catch (Exception ignored) {}
+        } else {
+            renderLyrics(new JSONObject(), track);
+        }
+        io.execute(() -> {
+            try {
+                String path = "/v1/lyrics?trackId=" + enc(id) + "&title=" + enc(track.optString("title")) + "&artist=" + enc(track.optString("artist_name"));
+                JSONObject data = getJson(path);
+                prefs.edit().putString("lyrics_" + id, data.toString()).apply();
+                runOnUiThread(() -> {
+                    if (currentTrack != null && id.equals(currentTrack.optString("id"))) renderLyrics(data, track);
+                });
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private void renderLyrics(JSONObject data, JSONObject track) {
+        lyricLines.clear();
+        lyricViews.clear();
+        content.removeAllViews();
+        LinearLayout heading = new LinearLayout(this);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = text("Текст песни", 22, Color.WHITE, true);
+        heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        Button close = button("Закрыть");
+        close.setOnClickListener(v -> { if (currentTab.equals("home")) renderHome(); else showTab(currentTab); });
+        heading.addView(close);
+        content.addView(heading);
+        content.addView(text(track.optString("title") + " — " + track.optString("artist_name"), 12, MUTED, false), marginTop(7));
+
+        String synced = data.optString("syncedLyrics", "");
+        Matcher matcher = Pattern.compile("\\\\[(\\\\d{1,2}):(\\\\d{2})(?:[.:](\\\\d{1,3}))?\\\\]\\\\s*(.+)").matcher(synced);
+        while (matcher.find()) {
+            long fraction = 0;
+            try { fraction = Long.parseLong((matcher.group(3) == null ? "0" : (matcher.group(3) + "00").substring(0, 3))); } catch (Exception ignored) {}
+            long time = (Long.parseLong(matcher.group(1)) * 60 + Long.parseLong(matcher.group(2))) * 1000 + fraction;
+            lyricLines.add(new LyricLine(time, matcher.group(4)));
+        }
+        if (!lyricLines.isEmpty()) {
+            for (LyricLine line : lyricLines) {
+                TextView view = text(line.text, 20, MUTED, true);
+                view.setPadding(0, dp(11), 0, dp(11));
+                content.addView(view);
+                lyricViews.add(view);
+            }
+        } else {
+            String plain = data.optString("plainLyrics", "");
+            content.addView(text(plain.isEmpty() ? "Текст для этой композиции пока не найден. Доступные тексты будут сохранены автоматически." : plain, 15, Color.WHITE, false), marginTop(18));
+        }
+    }
+
+    private void syncLyrics() {
+        if (lyricLines.isEmpty() || player.getCurrentPosition() < 0) return;
+        long pos = player.getCurrentPosition();
+        int active = -1;
+        for (int i = 0; i < lyricLines.size(); i++) {
+            if (pos >= lyricLines.get(i).atMs) active = i; else break;
+        }
+        if (active == activeLyric) return;
+        activeLyric = active;
+        for (int i = 0; i < lyricViews.size(); i++) {
+            lyricViews.get(i).setTextColor(i == active ? Color.WHITE : MUTED);
+            lyricViews.get(i).setAlpha(i == active ? 1f : .52f);
+        }
+    }
+
+    private void updateTimeline() {
+        if (seek == null || seeking) return;
+        long duration = player.getDuration(), position = player.getCurrentPosition();
+        if (duration > 0) seek.setProgress((int) Math.min(1000, position * 1000 / duration));
+    }
+
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            syncLyrics();
+            updateTimeline();
+            handler.postDelayed(this, 350);
+        }
+    };
+
+    private JSONObject getJson(String path) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(BASE + path).openConnection();
+        c.setRequestMethod("GET");
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(15000);
+        c.setRequestProperty("Accept", "application/json");
+        try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+        } finally { c.disconnect(); }
+    }
+
+    private void loadImage(String url, ImageView view) {
+        io.execute(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(7000); c.setReadTimeout(7000);
+                try (InputStream in = c.getInputStream()) {
+                    Bitmap bmp = BitmapFactory.decodeStream(in);
+                    if (bmp != null) runOnUiThread(() -> view.setImageBitmap(bmp));
+                }
+            } catch (Exception ignored) {
+            } finally { if (c != null) c.disconnect(); }
+        });
+    }
+
+    private void checkForUpdate() {
+        io.execute(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL("https://api.github.com/repos/mADEByQueenka/main-script/releases/latest").openConnection();
+                c.setConnectTimeout(7000); c.setReadTimeout(7000); c.setRequestProperty("Accept", "application/vnd.github+json");
+                JSONObject data;
+                try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                    byte[] b = new byte[4096]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                    data = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+                }
+                String tag = data.optString("tag_name", "");
+                if (!tag.isEmpty() && tag.compareTo("v" + BuildConfig.VERSION_NAME) > 0) {
+                    JSONArray assets = data.optJSONArray("assets");
+                    String apk = null;
+                    if (assets != null) for (int i = 0; i < assets.length(); i++) {
+                        JSONObject a = assets.optJSONObject(i);
+                        if (a != null && a.optString("name").endsWith(".apk")) { apk = a.optString("browser_download_url"); break; }
+                    }
+                    if (apk != null) {
+                        final String url = apk;
+                        runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("Доступно обновление")
+                            .setMessage("Новая версия INFOREST Music " + tag + " уже опубликована.")
+                            .setNegativeButton("Позже", null)
+                            .setPositiveButton("Открыть загрузку", (d, w) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))))
+                            .show());
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally { if (c != null) c.disconnect(); }
+        });
+    }
+
+    private String enc(String s) { try { return URLEncoder.encode(s, "UTF-8"); } catch (Exception e) { return ""; } }
+    private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
+    private GradientDrawable round(int color, int radius) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(28,255,255,255)); return d; }
+    private LinearLayout panel() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(14),dp(14),dp(14),dp(14)); l.setBackground(round(PANEL,20)); return l; }
+    private TextView text(String value, int size, int color, boolean bold) { TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t; }
+    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(Color.WHITE); b.setAllCaps(false); b.setBackground(round(Color.rgb(35,57,85),13)); return b; }
+    private TextView empty(String value) { TextView t = text(value,13,MUTED,false); t.setGravity(Gravity.CENTER); t.setPadding(dp(16),dp(28),dp(16),dp(28)); t.setBackground(round(PANEL,16)); return t; }
+    private LinearLayout.LayoutParams marginTop(int dp) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.topMargin = dp(dp); return p; }
+
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (player != null) { player.release(); player = null; }
+        io.shutdownNow();
+        super.onDestroy();
+    }
+}
