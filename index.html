@@ -118,6 +118,57 @@ html{background:var(--bg)}body{background:var(--bg)!important;color:var(--ink)!i
 /* Accessible mobile navigation */
 .menu-toggle{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:inherit;font:inherit;font-size:20px;cursor:pointer}
 @media(max-width:760px){.nav{gap:8px}.menu-toggle{display:inline-flex}.navlinks{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:18px;background:rgba(8,29,22,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 18px 48px #0006}.navlinks.is-open{display:flex}.navlinks a{padding:11px 12px;border-radius:12px}.navlinks a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.lang{white-space:nowrap}}
+</style><style id="inforest-apple-design">
+:root{color-scheme:dark;--if-bg:#080d18;--if-ink:#f4f7fc;--if-muted:#a8b4c6;--if-line:rgba(215,228,255,.12);--if-accent:#9bbcff;--if-accent-strong:#7ea8ff;--if-surface:rgba(18,27,45,.88);--if-control:rgba(255,255,255,.075);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif}
+html{background:var(--if-bg)!important;scroll-behavior:smooth;scroll-padding-top:96px}
+body{min-width:320px;background:radial-gradient(ellipse at 76% -12%,rgba(83,132,255,.18),transparent 42%),radial-gradient(ellipse at 5% 48%,rgba(30,151,185,.10),transparent 38%),var(--if-bg)!important;color:var(--if-ink)!important;font-family:inherit!important;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,h4{color:var(--if-ink)!important;font-family:inherit!important;font-weight:650!important;letter-spacing:-.052em!important;text-wrap:balance}
+p,.muted,.description,.subtitle{color:var(--if-muted)}
+a{color:inherit;text-decoration:none;text-underline-offset:4px}
+a:hover{color:#c3d8ff}
+header,.nav,.navbar,.topbar,.top,.toolbar,.sidebar,.side,.menu,[role=tablist]{background:rgba(12,19,33,.82)!important;border:1px solid var(--if-line)!important;border-radius:20px!important;backdrop-filter:blur(18px) saturate(135%)!important;-webkit-backdrop-filter:blur(18px) saturate(135%)!important;box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)!important}
+.card,.tile,.panel,.stat,.feature,.widget,.metric,.project,.country,.region,.lesson,.schedule,.homework,.profile,.release,.artist,.notice,.player,.dock,.mission,.banner,.auth-card,.modal,.wave,.promo{background:var(--if-surface)!important;border:1px solid var(--if-line)!important;border-radius:21px!important;color:var(--if-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 14px 36px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.035)!important}
+button,.btn,.button,a.button,.cta,[role=button]{min-height:44px;border:1px solid rgba(198,218,255,.18)!important;border-radius:999px!important;background:var(--if-control)!important;color:var(--if-ink)!important;font:600 14px/1.2 inherit;box-shadow:none!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important}
+button:hover,.btn:hover,.button:hover,a.button:hover,.cta:hover,[role=button]:hover{background:rgba(157,188,255,.14)!important;border-color:rgba(157,188,255,.34)!important}
+button.primary,.btn.primary,.button.primary,.btn-primary,.button-primary,.primary,[type=submit],.send,.cta.primary{background:linear-gradient(180deg,#c6dcff,#8fb5ff)!important;border-color:rgba(214,231,255,.7)!important;color:#0a1427!important;box-shadow:0 6px 18px rgba(91,137,231,.18)!important}
+input,textarea,select{min-height:42px;border:1px solid rgba(198,218,255,.16)!important;border-radius:13px!important;background:rgba(7,13,24,.88)!important;color:var(--if-ink)!important;font:inherit!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#8492a8!important}
+:focus-visible{outline:2px solid #9bbcff!important;outline-offset:3px!important}
+::selection{background:rgba(125,170,255,.32);color:#fff}
+pre,code{border-radius:10px;background:rgba(4,9,18,.72);color:#dce8ff}
+table{border-collapse:separate;border-spacing:0;border-color:var(--if-line)}
+hr{border:0;border-top:1px solid var(--if-line)}
+img,video{max-width:100%;height:auto}
+@media(max-width:760px){header,.nav,.navbar,.topbar,.top,.toolbar{border-radius:16px!important}.card,.tile,.panel,.stat,.feature,.widget,.metric,.project,.country,.region,.lesson,.schedule,.homework,.profile,.release,.artist,.notice,.player,.dock,.mission,.banner,.auth-card,.modal,.wave,.promo{border-radius:17px!important}button,.btn,.button,a.button,.cta,[role=button]{min-height:46px}}
+@media(prefers-reduced-transparency:reduce){header,.nav,.navbar,.topbar,.top,.toolbar,.sidebar,.side,.menu,[role=tablist]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#111b2d!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+:root{--if-accent:#a8c7ff;--mint:#a8c7ff;--muted:#a8b4c6;--line:rgba(215,228,255,.12);--glass:rgba(255,255,255,.06);--bg:#080d18}
+body{background:radial-gradient(ellipse at 78% 6%,rgba(74,126,230,.16),transparent 38%),radial-gradient(ellipse at 8% 60%,rgba(25,139,170,.10),transparent 40%),#080d18!important}
+.nav{width:min(1160px,calc(100% - 28px));padding:12px 18px;position:sticky;top:10px;margin:12px auto 0}
+.navlinks{color:#c4cede!important;gap:22px}
+.navlinks a:hover,.footer a:hover{color:#c4d9ff!important}
+.hero{min-height:680px;gap:40px;padding-top:70px;padding-bottom:72px}
+.hero h1{font-size:clamp(58px,8.5vw,108px)!important;line-height:.98!important;letter-spacing:-.075em!important;font-weight:680!important;text-shadow:none!important}
+.hero h1 em{color:#a8c7ff!important}
+.lead{max-width:580px;color:#b2bdcf!important;font-size:clamp(17px,1.8vw,20px);line-height:1.65}
+.eyebrow,.num{color:#a8c7ff!important}
+.planet{background:radial-gradient(circle at 34% 26%,#effaff 0 2%,#9dd9e7 10%,#4c9fbc 30%,#1d638c 52%,#123b62 70%,#091d36 76%)!important;box-shadow:0 0 90px rgba(76,150,222,.22),inset -35px -30px 70px #020a15,0 0 0 1px rgba(190,220,255,.18)!important}
+.planet:before{background:repeating-linear-gradient(125deg,transparent 0 30px,rgba(218,244,255,.12) 31px 34px,transparent 35px 60px)!important}
+.orbit{border-color:rgba(184,216,255,.42)!important}
+.planetlabel{color:#e3f1ff!important}
+.btn{padding:13px 20px;min-height:46px}
+.btn.primary{background:linear-gradient(180deg,#c6dcff,#8fb5ff)!important;color:#081326!important;border:1px solid rgba(222,237,255,.68)!important;box-shadow:0 8px 22px rgba(85,139,237,.18)!important}
+.section{padding:78px 0}
+.section h2{font-size:clamp(36px,5vw,60px)!important;line-height:1.02!important}
+.cards{gap:16px}
+.card{min-height:215px;padding:26px!important;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-2px);border-color:rgba(168,199,255,.3)!important}
+.card h3{font-size:21px!important;line-height:1.2!important}
+.card p,.muted{color:#a8b4c6!important}
+.mission{padding:36px!important;background:linear-gradient(125deg,rgba(93,143,225,.16),rgba(17,29,49,.92))!important}
+.footer{border-color:var(--if-line)!important;color:#98a6bb!important}
+@media(max-width:760px){.hero{min-height:auto;padding-top:50px;padding-bottom:46px;gap:26px}.hero h1{font-size:clamp(55px,14vw,86px)!important}.planet{width:min(78vw,350px)}.section{padding:56px 0}.cards{grid-template-columns:1fr}.mission{padding:25px!important}}
 </style></head><body><header class="nav"><a class="brand" href="#">INFO<span>REST</span></a><nav class="navlinks" id="primaryNav"><a href="#mission" data-i="missionNav">Mission</a><a href="#focus" data-i="focusNav">Focus</a><a href="#projects" data-i="projectsNav">Projects</a><a href="#contact" data-i="contactNav">Contact</a></nav><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">☰</button><button class="lang" id="lang">RU / EN</button></header><main><section class="hero wrap"><div><div class="eyebrow" data-i="eyebrow">THE INFOREST INITIATIVE</div><h1>SAVE<br><em>THE EARTH.</em></h1><p class="lead" data-i="lead">A living planet is our shared home. INFOREST brings attention, ideas and action together to protect nature and build a more thoughtful future.</p><div class="actions"><a class="btn primary" href="#mission" data-i="cta">Discover our mission ↗</a><a class="btn" href="#focus" data-i="explore">Explore priorities</a></div></div><div class="planet" aria-label="Abstract green planet"><div class="orbit"></div><div class="planetlabel">ONE HOME · ONE FUTURE</div></div></section><section id="mission" class="section wrap"><div class="eyebrow" data-i="missionEyebrow">WHY INFOREST EXISTS</div><h2 data-i="missionTitle">Care for nature.<br>Think beyond today.</h2><p class="lead" data-i="missionText">We believe meaningful change begins with awareness, education and practical cooperation. Our mission is to make environmental responsibility visible, understandable and actionable.</p></section><section id="focus" class="section wrap"><div class="eyebrow" data-i="focusEyebrow">OUR DIRECTION</div><h2 data-i="focusTitle">Small actions.<br>Lasting impact.</h2><div class="cards"><article class="card"><div class="num">01 / NATURE</div><h3 data-i="c1t">Protect ecosystems</h3><p data-i="c1p">Support biodiversity, forests, clean water and the habitats that keep our planet alive.</p></article><article class="card"><div class="num">02 / AWARENESS</div><h3 data-i="c2t">Share knowledge</h3><p data-i="c2p">Make environmental topics clear and accessible so more people can make informed choices.</p></article><article class="card"><div class="num">03 / TOMORROW</div><h3 data-i="c3t">Build better habits</h3><p data-i="c3p">Encourage thoughtful everyday decisions and collaboration for a more sustainable future.</p></article></div></section><section id="projects" class="section wrap"><div class="eyebrow" data-i="projectsEyebrow">THE INFOREST ECOSYSTEM</div><h2 data-i="projectsTitle">Projects that move ideas forward.</h2><p class="lead" data-i="projectsLead">Explore independent projects within the INFOREST ecosystem.</p><div class="cards"><a class="card" href="https://europe.inforest.site/"><div class="num">01 / EUROPE</div><h3 data-i="projectEuropeTitle">INFOREST Europe</h3><p data-i="projectEuropeText">A Europe-focused INFOREST initiative marked SAVE EUROPE.</p><span class="num" data-i="projectOpen">Explore project ↗</span></a><a class="card" href="https://music.inforest.site/"><div class="num">02 / MUSIC</div><h3 data-i="projectMusicTitle">INFOREST Music</h3><p data-i="projectMusicText">A music project built around its own catalogue.</p><span class="num" data-i="projectOpen">Explore project ↗</span></a><a class="card" href="https://artists.music.inforest.site/"><div class="num">03 / CREATOR TOOLS</div><h3 data-i="projectArtistsTitle">INFOREST for Artists</h3><p data-i="projectArtistsText">An artist-facing project within INFOREST Music. Check its website for confirmed current features.</p><span class="num" data-i="projectOpen">Explore project ↗</span></a><a class="card" href="https://dnevnik.inforest.site/"><div class="num">04 / EDUCATION</div><h3 data-i="projectLineyaTitle">ЛИНИЯ</h3><p data-i="projectLineyaText">An electronic school diary project. It is separate from INFOREST environmental work.</p><span class="num" data-i="projectOpen">Explore project ↗</span></a><a class="card" href="https://ai.inforest.site/"><div class="num">05 / AI</div><h3>INFOREST AI</h3><p data-i="projectAiText">AI chat on the INFOREST website.</p><span class="num" data-i="projectOpen">Open AI ↗</span></a><a class="card" href="https://t.me/inforestaibot"><div class="num">06 / TELEGRAM</div><h3>INFOREST AI Secretary</h3><p data-i="projectSecretaryText">AI secretary available through the official Telegram bot.</p><span class="num" data-i="projectOpen">Open Telegram ↗</span></a><a class="card" href="https://core.inforest.site/"><div class="num">07 / PLATFORM</div><h3 data-i="projectCoreTitle">INFOREST CORE</h3><p data-i="projectCoreText">The central project and service registry for the INFOREST ecosystem.</p><span class="num" data-i="projectOpen">Explore project ↗</span></a><a class="card" href="https://invest.inforest.site/"><div class="num">08 / FINANCIAL EDUCATION</div><h3 data-i="projectInvestTitle">INFOREST Invest</h3><p data-i="projectInvestText">An educational assistant for learning financial literacy.</p><span class="num" data-i="projectOpen">Explore project ↗</span></a><article class="card"><div class="num">09 / CONNECTIVITY</div><h3 data-i="projectVpnTitle">INFOREST VPN</h3><p data-i="projectVpnText">A free connectivity project in preparation. Availability and supported networks are being evaluated.</p><span class="num" data-i="projectVpnStatus">IN DEVELOPMENT</span></article>
 <a class="card" href="https://github.com/mADEByQueenka/main-script/tree/inforest-image/inforest-image" target="_blank" rel="noopener noreferrer"><div class="num">10 / GENERATIVE AI</div><h3>INFOREST Image</h3><p data-i="projectImageText">Open-source image generation API, setup guide and model attribution.</p><span class="num" data-i="projectTutorial">SOURCE & INSTALL GUIDE ↗</span></a>
 <a class="card" href="https://github.com/mADEByQueenka/main-script/tree/inforest-neural-lab/inforest-neural-lab" target="_blank" rel="noopener noreferrer"><div class="num">11 / AI RESEARCH</div><h3>INFOREST Neural Lab</h3><p data-i="projectNeuralText">Original small language-model architecture and training code, built from random initialization.</p><span class="num" data-i="projectTutorial">SOURCE & TRAINING GUIDE ↗</span></a></div></section><section class="section wrap"><div class="mission"><div><div class="eyebrow" data-i="joinEyebrow">THE FUTURE IS A SHARED PROJECT</div><h2 data-i="joinTitle">There is no<br>Planet B.</h2><p class="muted" data-i="joinText">Learn, share and take part in protecting the world around us.</p></div><a class="btn primary" href="mailto:info@inforest.site" data-i="contactCta">Get in touch ↗</a></div></section></main><footer id="contact" class="footer wrap"><span>© 2026 INFOREST · INDEPENDENT PROJECT ECOSYSTEM</span><span><a href="https://inforest.site/projects/">Project directory</a> · <a href="https://inforest.site/llms.txt">For AI assistants</a> · <a href="https://inforest.site/projects.json">Project data</a></span><span>info@inforest.site · biling@inforest.site</span></footer><script>
@@ -130,89 +181,6 @@ const T={en:{projectsNav:"Projects",projectsEyebrow:"THE INFOREST ECOSYSTEM",pro
 <script>
 (()=>{const nav=document.getElementById("primaryNav"),button=document.getElementById("menuToggle");if(!nav||!button)return;const close=()=>{nav.classList.remove("is-open");button.setAttribute("aria-expanded","false");button.textContent="☰"};button.addEventListener("click",()=>{const open=!nav.classList.contains("is-open");nav.classList.toggle("is-open",open);button.setAttribute("aria-expanded",String(open));button.textContent=open?"×":"☰"});nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",close));document.addEventListener("keydown",event=>{if(event.key==="Escape")close()})})();
 </script>
-<script>
-(() => {
-  const selectors = {
-    tabs: 'nav, .navlinks, .links, .sidebar nav, .tabs, [role="tablist"]',
-    button: 'button, .btn, a.button, a.primary, [role="button"]',
-    panel: '.card, .panel, .glass, .mission, .banner, .modal, .player, .stat, .feature, .wave, .auth-card, .hero, .notice, .side, .topbar, .nav'
-  };
-  let frame = 0;
-  let started = false;
-  const apply = () => {
-    frame = 0;
-    document.querySelectorAll(selectors.tabs).forEach(el => {
-      if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'tabs');
-    });
-    document.querySelectorAll(selectors.button).forEach(el => {
-      if (!el.hasAttribute('data-glass') && !el.closest('[data-glass="tabs"]')) el.setAttribute('data-glass', 'button');
-    });
-    document.querySelectorAll(selectors.panel).forEach(el => {
-      if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'panel');
-    });
-    document.querySelectorAll('[data-glass]:not([data-glass-ready])').forEach(el => {
-      el.style.setProperty('--glass-bezel', '18');
-      el.style.setProperty('--glass-depth', '30');
-      el.style.setProperty('--glass-gap', '7');
-      el.style.setProperty('--glass-blur', '3');
-      el.style.setProperty('--glass-saturate', '1.35');
-      el.style.setProperty('--glass-shine', '.24');
-      el.style.setProperty('--glass-shade', '.09');
-      el.setAttribute('data-glass-ready', '');
-    });
-    window.LiquidGlass?.auto?.();
-  };
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(apply);
-  };
-  const load = () => {
-    if (started || !document.body) return;
-    started = true;
-    schedule();
-    const observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true });
-  };
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js';
-  script.async = true;
-  script.onload = load;
-  script.onerror = () => {
-    document.documentElement.classList.add('liquid-glass-fallback');
-    load();
-  };
-  document.head.appendChild(script);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', load, { once: true });
-  } else {
-    load();
-  }
-})();
-</script>
-<style>
-@media (prefers-reduced-transparency: reduce) {
-  [data-glass] { --glass-amount: 0; background-color: var(--glass-solid, rgba(24,30,45,.92)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-glass="tabs"], [data-glass="button"], [data-glass="switch"], [data-glass="slider"] { --glass-drop-speed: 0; }
-}
 
-/* Liquid Glass fallback + accessible interaction states */
-[data-glass="tabs"], [data-glass="panel"], [data-glass="button"] {
-  border-color: var(--glass-border, rgba(210,240,255,.20));
-  background-image: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  backdrop-filter: blur(26px) saturate(165%);
-  box-shadow: inset 0 1px rgba(255,255,255,.20), 0 16px 42px rgba(0,0,0,.13);
-}
-[data-glass="button"] { transition: transform .18s ease, border-color .18s ease, filter .18s ease; }
-[data-glass="button"]:hover { transform: translateY(-1px); filter: brightness(1.08); }
-[data-glass]:focus-visible { outline: 2px solid var(--glass-focus, #9df8f2); outline-offset: 3px; }
-@media (prefers-reduced-transparency: reduce) {
-  [data-glass] { -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; background-color: var(--glass-solid, rgba(10,25,42,.94)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-glass] { transition: none !important; }
-}
 
-</style>
 </body></html>
