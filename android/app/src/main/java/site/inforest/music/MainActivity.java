@@ -86,6 +86,9 @@ public final class MainActivity extends AppCompatActivity {
     private String currentTab = "home";
     private Runnable searchTask;
     private boolean seeking = false;
+    private String authToken = "";
+    private String accountName = "";
+    private String accountEmail = "";
 
     private static final class LyricLine {
         final long atMs;
@@ -99,6 +102,7 @@ public final class MainActivity extends AppCompatActivity {
         getWindow().setNavigationBarColor(BG);
         prefs = getSharedPreferences("inforest_music", MODE_PRIVATE);
         favorites.addAll(prefs.getStringSet("favorites", Collections.emptySet()));
+        authToken = prefs.getString("auth_token", "");
         player = new ExoPlayer.Builder(this).build();
         player.addListener(new Player.Listener() {
             @Override public void onIsPlayingChanged(boolean isPlaying) {
@@ -109,6 +113,7 @@ public final class MainActivity extends AppCompatActivity {
         buildLayout();
         restoreCachedCatalog();
         loadCatalog();
+        loadAccount();
         checkForUpdate();
         handler.post(tick);
     }
@@ -221,8 +226,8 @@ public final class MainActivity extends AppCompatActivity {
 
         LinearLayout nav = new LinearLayout(this);
         nav.setGravity(Gravity.CENTER);
-        String[] tabs = {"Слушать", "Поиск", "Моя музыка"};
-        String[] ids = {"home", "search", "library"};
+        String[] tabs = {"Слушать", "Поиск", "Моя музыка", "Профиль"};
+        String[] ids = {"home", "search", "library", "profile"};
         for (int i = 0; i < tabs.length; i++) {
             final String id = ids[i];
             Button b = button(tabs[i]);
@@ -340,6 +345,10 @@ public final class MainActivity extends AppCompatActivity {
         info.addView(title);
         info.addView(artist, marginTop(4));
         row.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+        Button favorite = button(favorites.contains(track.optString("id")) ? "♥" : "♡");
+        favorite.setTextColor(favorites.contains(track.optString("id")) ? Color.rgb(255,132,165) : Color.rgb(180,204,231));
+        favorite.setOnClickListener(v -> toggleFavorite(track.optString("id")));
+        row.addView(favorite, new LinearLayout.LayoutParams(dp(38), dp(42)));
         Button play = button("▶");
         play.setOnClickListener(v -> playTrackAt(index, list));
         row.addView(play, new LinearLayout.LayoutParams(dp(42), dp(42)));
@@ -387,8 +396,16 @@ public final class MainActivity extends AppCompatActivity {
         currentTab = tab;
         if ("home".equals(tab)) { pageTitle.setText("Слушать"); renderHome(); return; }
         if ("search".equals(tab)) { pageTitle.setText("Поиск"); content.removeAllViews(); content.addView(empty("Введи название композиции или артиста в строке поиска.")); return; }
+        if ("profile".equals(tab)) { renderProfile(); return; }
         pageTitle.setText("Моя музыка");
         content.removeAllViews();
+        if (authToken.isEmpty()) {
+            content.addView(empty("Войди в аккаунт, чтобы видеть избранное на всех устройствах."), marginTop(8));
+            Button login = button("Войти / зарегистрироваться");
+            login.setOnClickListener(v -> showAuthDialog(false));
+            content.addView(login, marginTop(12));
+            return;
+        }
         JSONArray saved = new JSONArray();
         for (int i = 0; i < tracks.length(); i++) {
             JSONObject t = tracks.optJSONObject(i);
@@ -531,17 +548,130 @@ public final class MainActivity extends AppCompatActivity {
         }
     };
 
-    private JSONObject getJson(String path) throws Exception {
+    private JSONObject getJson(String path) throws Exception { return requestJson(path, "GET", null); }
+
+    private JSONObject requestJson(String path, String method, JSONObject payload) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(BASE + path).openConnection();
-        c.setRequestMethod("GET");
+        c.setRequestMethod(method);
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
         c.setRequestProperty("Accept", "application/json");
-        try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[8192]; int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+        if (!authToken.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + authToken);
+        if (payload != null) {
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            try (java.io.OutputStream out = c.getOutputStream()) { out.write(payload.toString().getBytes(StandardCharsets.UTF_8)); }
+        }
+        int status = c.getResponseCode();
+        InputStream stream = status >= 400 ? c.getErrorStream() : c.getInputStream();
+        try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            if (in != null) { byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n); }
+            String raw = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            JSONObject result = new JSONObject(raw.isEmpty() ? "{}" : raw);
+            if (status >= 400) throw new Exception(result.optString("error", "Ошибка сервера " + status));
+            return result;
         } finally { c.disconnect(); }
+    }
+
+    private void loadAccount() {
+        if (authToken.isEmpty()) return;
+        io.execute(() -> {
+            try {
+                JSONObject me = getJson("/v1/me").optJSONObject("user");
+                if (me == null) throw new Exception("Сессия завершена");
+                JSONArray saved = getJson("/v1/favorites").optJSONArray("tracks");
+                Set<String> ids = new HashSet<>();
+                if (saved != null) for (int i = 0; i < saved.length(); i++) {
+                    JSONObject t = saved.optJSONObject(i); if (t != null) ids.add(t.optString("id"));
+                }
+                accountName = me.optString("display_name", "Слушатель");
+                accountEmail = me.optString("email", "");
+                favorites.clear(); favorites.addAll(ids);
+                prefs.edit().putStringSet("favorites", new HashSet<>(favorites)).apply();
+                runOnUiThread(() -> { if ("library".equals(currentTab)) showTab("library"); });
+            } catch (Exception e) {
+                authToken = "";
+                prefs.edit().remove("auth_token").apply();
+                accountName = ""; accountEmail = "";
+                runOnUiThread(() -> { if ("library".equals(currentTab)) showTab("library"); });
+            }
+        });
+    }
+
+    private void toggleFavorite(String id) {
+        if (id == null || id.isEmpty()) return;
+        if (authToken.isEmpty()) { showAuthDialog(false); return; }
+        final boolean remove = favorites.contains(id);
+        io.execute(() -> {
+            try {
+                requestJson("/v1/favorites/" + Uri.encode(id), remove ? "DELETE" : "POST", new JSONObject());
+                if (remove) favorites.remove(id); else favorites.add(id);
+                prefs.edit().putStringSet("favorites", new HashSet<>(favorites)).apply();
+                runOnUiThread(() -> {
+                    toast(remove ? "Удалено из избранного" : "Добавлено в избранное");
+                    if ("library".equals(currentTab)) showTab("library");
+                });
+            } catch (Exception e) { runOnUiThread(() -> toast(e.getMessage())); }
+        });
+    }
+
+    private void renderProfile() {
+        pageTitle.setText("Профиль");
+        content.removeAllViews();
+        LinearLayout profile = panel();
+        TextView avatar = text(accountName.isEmpty() ? "◉" : accountName.substring(0,1).toUpperCase(), 34, BLUE, true);
+        avatar.setGravity(Gravity.CENTER);
+        profile.addView(avatar, new LinearLayout.LayoutParams(-1, dp(70)));
+        profile.addView(text(accountName.isEmpty() ? "Твоя музыкальная страница" : accountName, 22, Color.WHITE, true), marginTop(10));
+        profile.addView(text(accountEmail.isEmpty() ? "Войди, чтобы синхронизировать библиотеку." : accountEmail, 12, MUTED, false), marginTop(5));
+        content.addView(profile);
+        Button action = button(authToken.isEmpty() ? "Войти / зарегистрироваться" : "Выйти из аккаунта");
+        action.setOnClickListener(v -> {
+            if (authToken.isEmpty()) showAuthDialog(false);
+            else new AlertDialog.Builder(this).setTitle("Выйти из INFOREST Music?").setNegativeButton("Отмена", null).setPositiveButton("Выйти", (d,w) -> {
+                io.execute(() -> {
+                    try { requestJson("/v1/auth/logout", "POST", new JSONObject()); } catch (Exception ignored) {}
+                    authToken=""; accountName=""; accountEmail=""; favorites.clear();
+                    prefs.edit().remove("auth_token").remove("favorites").apply();
+                    runOnUiThread(() -> { toast("Ты вышла из аккаунта"); showTab("profile"); });
+                });
+            }).show();
+        });
+        content.addView(action, marginTop(14));
+    }
+
+    private void showAuthDialog(boolean register) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(18), dp(8), dp(18), dp(4));
+        EditText email = new EditText(this); email.setSingleLine(true); email.setHint("Email"); email.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        EditText password = new EditText(this); password.setSingleLine(true); password.setHint("Пароль (минимум 10 символов)"); password.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        EditText display = new EditText(this); display.setSingleLine(true); display.setHint("Имя в профиле");
+        android.widget.CheckBox terms = new android.widget.CheckBox(this); terms.setText("Принимаю условия использования");
+        android.widget.CheckBox privacy = new android.widget.CheckBox(this); privacy.setText("Ознакомилась с политикой конфиденциальности");
+        form.addView(email); form.addView(password);
+        if (register) { form.addView(display); form.addView(terms); form.addView(privacy); }
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(register ? "Создать аккаунт" : "Войти в INFOREST")
+            .setView(form).setNegativeButton("Отмена", null)
+            .setPositiveButton(register ? "Зарегистрироваться" : "Войти", null).create();
+        dialog.setOnShowListener(x -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String mail=email.getText().toString().trim(), pass=password.getText().toString();
+            if (mail.isEmpty() || pass.length()<10 || (register && (display.getText().toString().trim().isEmpty() || !terms.isChecked() || !privacy.isChecked()))) { toast("Заполни поля и отметь согласия для регистрации."); return; }
+            JSONObject body=new JSONObject();
+            try { body.put("email",mail); body.put("password",pass); if(register){body.put("display_name",display.getText().toString().trim());body.put("termsAccepted",true);body.put("privacyAccepted",true);} } catch(Exception ignored){}
+            io.execute(() -> {
+                try {
+                    JSONObject result=requestJson(register?"/v1/auth/register":"/v1/auth/login","POST",body);
+                    authToken=result.optString("token",""); JSONObject user=result.optJSONObject("user");
+                    if(authToken.isEmpty()||user==null)throw new Exception("Сервер не вернул данные аккаунта");
+                    accountName=user.optString("display_name","Слушатель");accountEmail=user.optString("email",mail);
+                    prefs.edit().putString("auth_token",authToken).apply();
+                    loadAccount();
+                    runOnUiThread(() -> {dialog.dismiss();toast(register?"Аккаунт создан":"Вход выполнен");showTab("profile");});
+                } catch(Exception e){runOnUiThread(() -> toast(e.getMessage()));}
+            });
+        }));
+        dialog.show();
     }
 
     private String coverUrl(JSONObject item, boolean album) {
