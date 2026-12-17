@@ -105,10 +105,10 @@ jobs:
           set -euo pipefail
           TAG="v1.0.0-windows"
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.exe --repo "${{ github.repository }}" --clobber
+            gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber
           else
             gh release create "$TAG" dist/*.exe \
               --repo "${{ github.repository }}" \
               --title "INFOREST Music 1.0.0 for Windows" \
-              --notes "Windows installers for Intel/AMD x64 and ARM64."
+              --notes "Windows installers and auto-update metadata for Intel/AMD x64 and ARM64."
           fi
