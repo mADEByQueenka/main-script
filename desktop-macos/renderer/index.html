@@ -89,7 +89,7 @@ const parse=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringif
 const s={tracks:[],albums:[],artists:[],queue:[],index:0,current:null,favorites:new Set(parse('ifm_fav',[])),lyrics:parse('ifm_lyrics',{}),activeLines:[],lyricIndex:-1,tab:'home',timer:0};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=v=>{if(!Number.isFinite(v))return'0:00';v=Math.max(0,Math.floor(v));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
-const url=(t,album=false)=>{const v=t?.cover_url;if(v)return /^https?:\\/\\//i.test(v)?v:api+v;if(t?.cover_key)return api+(album?'/v1/albums/':'/v1/tracks/')+encodeURIComponent(t.id)+'/cover';if(!album&&t?.album_id&&t?.album_cover_key)return api+'/v1/albums/'+encodeURIComponent(t.album_id)+'/cover';return''};
+const url=(t,album=false)=>{const v=t?.cover_url;if(v)return (v.startsWith("http://")||v.startsWith("https://"))?v:api+v;if(t?.cover_key)return api+(album?'/v1/albums/':'/v1/tracks/')+encodeURIComponent(t.id)+'/cover';if(!album&&t?.album_id&&t?.album_cover_key)return api+'/v1/albums/'+encodeURIComponent(t.album_id)+'/cover';return''};
 let artworkThemeUrl='';
 function resetArtworkTheme(){const r=document.documentElement;r.style.setProperty('--art-accent','#8ed8ff');r.style.setProperty('--art-accent-rgb','142,216,255');r.style.setProperty('--art-glow','rgba(70,150,255,.18)');artworkThemeUrl=''}
 function applyArtworkTheme(src){

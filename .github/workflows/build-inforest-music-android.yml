@@ -40,12 +40,12 @@ jobs:
         run: |
           set -euo pipefail
           test -s android/app/build/outputs/apk/debug/app-debug.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk INFOREST-Music-1.0.3-android-universal.apk
-          ls -lh INFOREST-Music-1.0.3-android-universal.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk INFOREST-Music-1.0.4-android-universal.apk
+          ls -lh INFOREST-Music-1.0.4-android-universal.apk
       - uses: actions/upload-artifact@v4
         with:
           name: INFOREST-Music-Android-APK
-          path: INFOREST-Music-1.0.3-android-universal.apk
+          path: INFOREST-Music-1.0.4-android-universal.apk
           if-no-files-found: error
           retention-days: 30
   publish:
@@ -61,6 +61,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.0.3"
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.3" --notes "Windows, macOS, Linux and Android builds." || true
+          TAG="v1.0.4"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.4" --notes "Windows, macOS, Linux and Android builds." || true
           gh release upload "$TAG" dist/*.apk --repo "${{ github.repository }}" --clobber
