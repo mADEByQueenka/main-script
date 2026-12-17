@@ -58,7 +58,7 @@ jobs:
         working-directory: desktop-macos
         run: |
           set -euo pipefail
-          ls -lh dist/INFOREST-Music-1.0.1-*.dmg dist/INFOREST-Music-1.0.1-*.zip dist/latest-mac.yml
+          ls -lh dist/INFOREST-Music-1.0.1-*.dmg dist/*-mac.zip dist/latest-mac.yml
       - uses: actions/upload-artifact@v4
         with:
           name: INFOREST-Music-macOS
