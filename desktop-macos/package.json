@@ -1,17 +1,17 @@
 {
   "name": "inforest-music-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Cross-platform desktop app for INFOREST Music",
+  "description": "Native-feeling local desktop music player",
   "main": "main.cjs",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --mac dmg",
     "check": "node --check main.cjs && node --check preload.cjs",
-    "dist:mac": "electron-builder --mac dmg",
+    "icons": "node generate-icons-v2.cjs",
     "dist:win": "electron-builder --win nsis",
-    "icons": "node generate-icons.cjs"
+    "dist:mac": "electron-builder --mac dmg zip",
+    "dist:linux": "electron-builder --linux AppImage deb"
   },
   "devDependencies": {
     "electron": "45.8.1",
@@ -30,10 +30,23 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "README-RU.md",
       "package.json",
-      "assets/**/*",
-      "generate-icons.cjs"
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/inforest-music",
+        "to": "inforest-music"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mADEByQueenka",
+        "repo": "main-script",
+        "releaseType": "release"
+      }
     ],
     "mac": {
       "category": "public.app-category.music",
@@ -41,6 +54,13 @@
       "target": [
         {
           "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
           "arch": [
             "x64",
             "arm64"
@@ -77,18 +97,26 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "INFOREST Music",
-      "installerIcon": null,
-      "uninstallerIcon": null,
-      "installerHeaderIcon": null
+      "shortcutName": "INFOREST Music"
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "mADEByQueenka",
-        "repo": "main-script",
-        "releaseType": "release"
-      }
-    ]
+    "linux": {
+      "category": "AudioVideo",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "INFOREST-Music-${version}-${arch}.${ext}",
+      "icon": "assets"
+    }
   }
 }
