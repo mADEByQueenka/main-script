@@ -32,7 +32,7 @@ jobs:
         run: npm run check
       - name: Build x64 and ARM64
         working-directory: desktop-macos
-        run: npx electron-builder --win nsis --x64 --arm64
+        run: npx electron-builder --win nsis --x64 --arm64 --publish never
       - name: Verify
         working-directory: desktop-macos
         shell: pwsh
