@@ -1,6 +1,7 @@
 'use strict';
 
-const { app, BrowserWindow, TouchBar, ipcMain, shell, Menu } = require('electron');
+const { app, BrowserWindow, TouchBar, ipcMain, shell, Menu, dialog } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('node:path');
 const os = require('node:os');
 
@@ -273,10 +274,38 @@ ipcMain.on('iforest-music:state', (event, payload) => {
   });
 });
 
+function configureAutoUpdates() {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.logger = console;
+
+  autoUpdater.on('update-downloaded', async () => {
+    const choice = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      buttons: ['Перезапустить сейчас', 'Позже'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'INFOREST Music обновлён',
+      message: 'Новая версия уже загружена.',
+      detail: 'Перезапусти приложение, чтобы установить обновление.'
+    });
+    if (choice.response === 0) autoUpdater.quitAndInstall(false, true);
+  });
+  autoUpdater.on('error', (error) => {
+    console.error('INFOREST Music updater:', error);
+  });
+  autoUpdater.checkForUpdates().catch((error) => {
+    console.error('INFOREST Music update check failed:', error);
+  });
+}
+
 app.whenReady().then(() => {
   app.setName('INFOREST Music');
   installApplicationMenu();
   createWindow();
+  configureAutoUpdates();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
