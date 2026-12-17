@@ -1,49 +1,33 @@
 name: Build and publish INFOREST Music for macOS
-
 on:
   workflow_dispatch:
   push:
     paths:
       - "desktop-macos/**"
       - ".github/workflows/build-inforest-music-macos.yml"
-
 concurrency:
   group: inforest-music-macos-release
   cancel-in-progress: true
-
 permissions:
   contents: write
-
 jobs:
   build:
-    name: Build Intel and Apple Silicon DMGs
     runs-on: macos-15
     timeout-minutes: 90
-
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: desktop-macos/package.json
-
       - name: Install dependencies
         working-directory: desktop-macos
         run: npm install --no-audit --no-fund
-
-      - name: Generate application icons
+      - name: Generate icons
         working-directory: desktop-macos
         run: npm run icons
-
-      - name: Check JavaScript syntax
-        working-directory: desktop-macos
-        run: npm run check
-
-      - name: Create macOS ICNS icon
+      - name: Create ICNS
         working-directory: desktop-macos
         run: |
           set -euo pipefail
@@ -59,74 +43,42 @@ jobs:
           sips -z 512 512 assets/icon.png --out assets/icon.iconset/icon_512x512.png >/dev/null
           sips -z 1024 1024 assets/icon.png --out assets/icon.iconset/icon_512x512@2x.png >/dev/null
           iconutil -c icns assets/icon.iconset -o assets/icon.icns
-
-      - name: Build Intel DMG
+      - name: Check source
+        working-directory: desktop-macos
+        run: npm run check
+      - name: Build Intel and Apple Silicon
         working-directory: desktop-macos
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg --x64
-
-      - name: Build Apple Silicon DMG
-        working-directory: desktop-macos
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg --arm64
-
-      - name: Verify both installers
+        run: npx electron-builder --mac dmg zip --x64 --arm64
+      - name: Verify
         working-directory: desktop-macos
         run: |
           set -euo pipefail
-          test -s dist/INFOREST-Music-1.0.0-x64.dmg
-          test -s dist/INFOREST-Music-1.0.0-arm64.dmg
-          ls -lh dist/INFOREST-Music-1.0.0-*.dmg
-
-      - name: Upload Intel installer
-        uses: actions/upload-artifact@v4
+          ls -lh dist/INFOREST-Music-1.0.1-*.dmg dist/INFOREST-Music-1.0.1-*.zip dist/latest-mac.yml
+      - uses: actions/upload-artifact@v4
         with:
-          name: INFOREST-Music-macOS-x64
-          path: desktop-macos/dist/INFOREST-Music-1.0.0-x64.dmg
+          name: INFOREST-Music-macOS
+          path: |
+            desktop-macos/dist/*.dmg
+            desktop-macos/dist/*.zip
+            desktop-macos/dist/latest-mac.yml
+            desktop-macos/dist/*.blockmap
           if-no-files-found: error
           retention-days: 30
-
-      - name: Upload Apple Silicon installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: INFOREST-Music-macOS-arm64
-          path: desktop-macos/dist/INFOREST-Music-1.0.0-arm64.dmg
-          if-no-files-found: error
-          retention-days: 30
-
   publish:
-    name: Publish permanent download links
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Download Intel build
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: INFOREST-Music-macOS-x64
+          name: INFOREST-Music-macOS
           path: dist
-
-      - name: Download Apple Silicon build
-        uses: actions/download-artifact@v4
-        with:
-          name: INFOREST-Music-macOS-arm64
-          path: dist
-
-      - name: Verify release files
-        run: |
-          set -euo pipefail
-          test -s dist/INFOREST-Music-1.0.0-x64.dmg
-          test -s dist/INFOREST-Music-1.0.0-arm64.dmg
-
-      - name: Publish GitHub Release
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" dist/* \
-            --repo "${{ github.repository }}" \
-            --title "INFOREST Music 1.0.0" \
-            --notes "INFOREST Music for macOS. Includes Intel x64 and Apple Silicon arm64 installers, updater metadata, and synchronized Touch Bar lyrics." \
-            --latest
+          TAG="v1.0.1"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.1" --notes "Desktop releases for Windows, macOS and Linux." || true
+          gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber
