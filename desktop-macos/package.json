@@ -1,0 +1,64 @@
+{
+  "name": "inforest-music-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native macOS wrapper for INFOREST Music with synchronized Touch Bar lyrics",
+  "main": "main.cjs",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "site.inforest.music.desktop",
+    "productName": "INFOREST Music",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "README-RU.md",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "artifactName": "INFOREST-Music-${version}-${arch}.dmg",
+      "title": "INFOREST Music",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220,
+          "type": "file"
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    }
+  }
+}
