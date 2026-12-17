@@ -10,12 +10,15 @@
     "dist": "electron-builder --mac dmg",
     "check": "node --check main.cjs && node --check preload.cjs",
     "dist:mac": "electron-builder --mac dmg",
-    "dist:win": "electron-builder --win nsis"
+    "dist:win": "electron-builder --win nsis",
+    "icons": "node generate-icons.cjs"
   },
   "devDependencies": {
     "electron": "45.8.1",
     "electron-builder": "26.18.1",
-    "electron-updater": "^6.6.2"
+    "electron-updater": "^6.6.2",
+    "sharp": "^0.34.5",
+    "png-to-ico": "^2.1.8"
   },
   "build": {
     "appId": "site.inforest.music.desktop",
@@ -28,7 +31,9 @@
       "main.cjs",
       "preload.cjs",
       "README-RU.md",
-      "package.json"
+      "package.json",
+      "assets/**/*",
+      "generate-icons.cjs"
     ],
     "mac": {
       "category": "public.app-category.music",
@@ -41,7 +46,8 @@
             "arm64"
           ]
         }
-      ]
+      ],
+      "icon": "assets/icon.icns"
     },
     "dmg": {
       "artifactName": "INFOREST-Music-${version}-${arch}.dmg",
@@ -61,7 +67,8 @@
           ]
         }
       ],
-      "artifactName": "INFOREST-Music-Setup-${version}-${arch}.${ext}"
+      "artifactName": "INFOREST-Music-Setup-${version}-${arch}.${ext}",
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
