@@ -1,48 +1,24 @@
-# INFOREST Music для macOS
+# INFOREST Music — desktop
 
-Нативное окно для [music.inforest.site](https://music.inforest.site/) с интеграцией системного Touch Bar.
+Это отдельный локальный клиент. Он открывает локально упакованный интерфейс и не загружает страницу music.inforest.site. Каталог, потоковое аудио и синхронизированные тексты проходят через локальный API-прокси.
 
-## Touch Bar
+Возможности: локальное избранное и кэш каталога, предварительное сохранение доступных текстов, синхронизация Touch Bar, медиаклавиши и автоматические обновления Windows/Linux.
 
-На MacBook Pro с Touch Bar приложение показывает:
+## macOS Terminal-команда
+После копирования приложения в /Applications выполните:
 
-- название текущего трека и исполнителя;
-- текущую синхронизированную строку песни;
-- предыдущий трек, воспроизведение/паузу и следующий трек;
-- кнопку открытия полного текста песни.
+```sh
+mkdir -p "$HOME/.local/bin"
+ln -sf "/Applications/INFOREST Music.app/Contents/Resources/inforest-music" "$HOME/.local/bin/inforest-music"
+```
 
-Строка берётся из активной строки `.lyrics-line.active` сайта INFOREST Music. Приложение использует тот же аудиоплеер сайта и не запускает отдельный аудиодвижок. Если у композиции нет синхронизированного текста, Touch Bar сообщает об этом вместо показа случайной строки.
+Добавьте $HOME/.local/bin в PATH (если ещё не добавлен), затем запускайте `inforest-music`.
 
-На Mac без Touch Bar приложение работает как обычное macOS-окно. Встроенный Touch Bar API Electron помечен как experimental, поэтому совместимость может меняться вместе с версиями Electron.
+macOS DMG/ZIP пока неподписаны. Бесшовное автообновление macOS требует Apple Developer ID signing/notarization; без сертификатов Apple этого обещать нельзя.
 
 ## Разработка
-
-Требуется Node.js 24.
-
-```bash
-cd desktop-macos
+```sh
 npm install
+npm run icons
 npm start
 ```
-
-## Сборка DMG
-
-На macOS:
-
-```bash
-npm install
-npx electron-builder --mac dmg --x64
-npx electron-builder --mac dmg --arm64
-```
-
-Файлы появятся в `desktop-macos/dist/`.
-
-GitHub Actions автоматически собирает две архитектуры: Intel x64 и Apple Silicon arm64. Готовые DMG публикуются как артефакты соответствующего запуска workflow.
-
-## Подпись приложения
-
-Текущая конфигурация создаёт неподписанные DMG, так как сертификат Apple Developer не задан. Это не означает, что приложение notarized. При распространении вне App Store macOS может показать предупреждение о неизвестном разработчике. Для подписанной и notarized версии понадобятся сертификат Developer ID и соответствующие секреты CI.
-
-## Безопасность
-
-Node integration отключён, context isolation и sandbox включены. Встроенное окно остаётся на доменах INFOREST; внешние сайты открываются в браузере macOS.
