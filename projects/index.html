@@ -50,6 +50,7 @@ let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ru"
     panel: '.card, .panel, .glass, .mission, .banner, .modal, .player, .stat, .feature, .wave, .auth-card, .hero, .notice, .side, .topbar, .nav'
   };
   let frame = 0;
+  let started = false;
   const apply = () => {
     frame = 0;
     document.querySelectorAll(selectors.tabs).forEach(el => {
@@ -77,6 +78,8 @@ let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ru"
     if (!frame) frame = requestAnimationFrame(apply);
   };
   const load = () => {
+    if (started || !document.body) return;
+    started = true;
     schedule();
     const observer = new MutationObserver(schedule);
     observer.observe(document.body, { childList: true, subtree: true });
@@ -91,14 +94,12 @@ let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ru"
   };
   document.head.appendChild(script);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      if (document.body && !window.LiquidGlass) load();
-    }, { once: true });
-  } else if (document.body) {
+    document.addEventListener('DOMContentLoaded', load, { once: true });
+  } else {
     load();
   }
 })();
-</script></script>
+</script>
 <style>
 @media (prefers-reduced-transparency: reduce) {
   [data-glass] { --glass-amount: 0; background-color: var(--glass-solid, rgba(24,30,45,.92)); }
