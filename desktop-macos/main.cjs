@@ -235,7 +235,13 @@ function createWindow() {
   });
 }
 
-ipcMain.handle('iforest-music:system-info', () => ({\n  platform: process.platform,\n  version: process.getSystemVersion(),\n  arch: process.arch\n}));\n\nipcMain.on('iforest-music:state', (event, payload) => {
+ipcMain.handle('iforest-music:system-info', () => ({
+  platform: process.platform,
+  version: process.getSystemVersion(),
+  arch: process.arch
+}));
+
+ipcMain.on('iforest-music:state', (event, payload) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) return;
   if (!payload || typeof payload !== 'object') return;
 
