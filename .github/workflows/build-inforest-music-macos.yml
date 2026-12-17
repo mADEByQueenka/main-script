@@ -7,18 +7,18 @@ on:
       - "desktop-macos/**"
       - ".github/workflows/build-inforest-music-macos.yml"
 
+concurrency:
+  group: inforest-music-macos-release
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
   build:
-    name: DMG (${{ matrix.arch }})
+    name: Build Intel and Apple Silicon DMGs
     runs-on: macos-15
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [x64, arm64]
+    timeout-minutes: 90
 
     steps:
       - name: Check out source
@@ -39,17 +39,39 @@ jobs:
         working-directory: desktop-macos
         run: npm run check
 
-      - name: Build DMG
+      - name: Build Intel DMG
         working-directory: desktop-macos
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg --${{ matrix.arch }}
+        run: npx electron-builder --mac dmg --x64
 
-      - name: Upload DMG
+      - name: Build Apple Silicon DMG
+        working-directory: desktop-macos
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac dmg --arm64
+
+      - name: Verify both installers
+        working-directory: desktop-macos
+        run: |
+          set -euo pipefail
+          test -s dist/INFOREST-Music-1.0.0-x64.dmg
+          test -s dist/INFOREST-Music-1.0.0-arm64.dmg
+          ls -lh dist/INFOREST-Music-1.0.0-*.dmg
+
+      - name: Upload Intel installer
         uses: actions/upload-artifact@v4
         with:
-          name: INFOREST-Music-macOS-${{ matrix.arch }}
-          path: desktop-macos/dist/*.dmg
+          name: INFOREST-Music-macOS-x64
+          path: desktop-macos/dist/INFOREST-Music-1.0.0-x64.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Apple Silicon installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: INFOREST-Music-macOS-arm64
+          path: desktop-macos/dist/INFOREST-Music-1.0.0-arm64.dmg
           if-no-files-found: error
           retention-days: 30
 
@@ -62,13 +84,19 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: INFOREST-Music-macOS-x64
-          path: desktop-macos/dist
+          path: dist
 
       - name: Download Apple Silicon build
         uses: actions/download-artifact@v4
         with:
           name: INFOREST-Music-macOS-arm64
-          path: desktop-macos/dist
+          path: dist
+
+      - name: Verify release files
+        run: |
+          set -euo pipefail
+          test -s dist/INFOREST-Music-1.0.0-x64.dmg
+          test -s dist/INFOREST-Music-1.0.0-arm64.dmg
 
       - name: Publish GitHub Release
         env:
@@ -76,8 +104,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" desktop-macos/dist/*.dmg \
+          gh release create "$TAG" dist/*.dmg \
             --repo "${{ github.repository }}" \
             --title "INFOREST Music 1.0.0" \
-            --notes "INFOREST Music for macOS. Includes separate Intel x64 and Apple Silicon arm64 installers with synchronized Touch Bar lyrics." \
+            --notes "INFOREST Music for macOS. Includes Intel x64 and Apple Silicon arm64 installers with synchronized Touch Bar lyrics." \
             --latest
