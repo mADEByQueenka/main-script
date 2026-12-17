@@ -38,7 +38,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          foreach ($f in @("dist/INFOREST-Music-Setup-1.0.1-x64.exe","dist/INFOREST-Music-Setup-1.0.1-arm64.exe","dist/latest.yml")) { if (!(Test-Path $f) -or (Get-Item $f).Length -lt 1) { throw "Missing $f" } }
+          foreach ($f in @("dist/INFOREST-Music-Setup-1.0.2-x64.exe","dist/INFOREST-Music-Setup-1.0.2-arm64.exe","dist/latest.yml")) { if (!(Test-Path $f) -or (Get-Item $f).Length -lt 1) { throw "Missing $f" } }
       - uses: actions/upload-artifact@v4
         with:
           name: INFOREST-Music-Windows
@@ -61,6 +61,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.0.1"
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.1" --notes "Windows, macOS and Linux desktop builds." || true
+          TAG="v1.0.2"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.2" --notes "Windows, macOS and Linux desktop builds." || true
           gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber

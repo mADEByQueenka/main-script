@@ -54,10 +54,10 @@ import java.util.regex.Pattern;
 
 public final class MainActivity extends AppCompatActivity {
     private static final String BASE = "https://music.inforest.site";
-    private static final int BG = Color.rgb(9, 13, 24);
-    private static final int PANEL = Color.rgb(19, 29, 47);
-    private static final int BLUE = Color.rgb(132, 190, 255);
-    private static final int MUTED = Color.rgb(145, 160, 183);
+    private static final int BG = Color.rgb(8, 14, 25);
+    private static final int PANEL = Color.rgb(18, 30, 50);
+    private static final int BLUE = Color.rgb(142, 216, 255);
+    private static final int MUTED = Color.rgb(151, 169, 193);
 
     private final ExecutorService io = Executors.newFixedThreadPool(4);
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -111,14 +111,25 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BG);
-        root.setPadding(dp(16), dp(14), dp(16), dp(8));
+        root.setPadding(dp(17), dp(14), dp(17), dp(9));
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setOrientation(LinearLayout.HORIZONTAL);
+        ImageView logoMark = new ImageView(this);
+        logoMark.setImageResource(R.drawable.ic_music);
+        logoMark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        header.addView(logoMark, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout wordmark = new LinearLayout(this);
+        wordmark.setOrientation(LinearLayout.VERTICAL);
+        wordmark.setPadding(dp(10), 0, 0, 0);
         TextView logo = text("INFOREST", 12, Color.WHITE, true);
-        logo.setLetterSpacing(0.12f);
-        header.addView(logo, new LinearLayout.LayoutParams(0, dp(36), 1));
+        logo.setLetterSpacing(0.14f);
+        TextView logoSub = text("MUSIC", 8, BLUE, true);
+        logoSub.setLetterSpacing(0.22f);
+        wordmark.addView(logo);
+        wordmark.addView(logoSub);
+        header.addView(wordmark, new LinearLayout.LayoutParams(0, dp(40), 1));
         status = text("Подключаемся…", 11, MUTED, false);
         header.addView(status);
         root.addView(header);
@@ -134,7 +145,7 @@ public final class MainActivity extends AppCompatActivity {
         search.setHint("Трек, артист или альбом");
         search.setTextSize(14);
         search.setPadding(dp(14), 0, dp(14), 0);
-        search.setBackground(round(PANEL, 14));
+        search.setBackground(roundGradient(Color.rgb(20, 33, 54), Color.rgb(13, 23, 40), 14));
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         root.addView(search, new LinearLayout.LayoutParams(-1, dp(46)));
         search.addTextChangedListener(new android.text.TextWatcher() {
@@ -160,7 +171,7 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout mini = new LinearLayout(this);
         mini.setGravity(Gravity.CENTER_VERTICAL);
         mini.setPadding(dp(10), dp(8), dp(10), dp(8));
-        mini.setBackground(round(PANEL, 18));
+        mini.setBackground(roundGradient(Color.rgb(25, 43, 68), Color.rgb(14, 24, 42), 18));
         playerCover = new ImageView(this);
         playerCover.setImageResource(R.drawable.ic_music);
         mini.addView(playerCover, new LinearLayout.LayoutParams(dp(46), dp(46)));
@@ -252,9 +263,14 @@ public final class MainActivity extends AppCompatActivity {
     private void renderHome() {
         content.removeAllViews();
         LinearLayout hero = panel();
-        TextView eyebrow = text("НЕЗАВИСИМАЯ МУЗЫКАЛЬНАЯ ПЛАТФОРМА", 10, BLUE, true);
+        hero.setBackground(roundGradient(Color.rgb(27, 54, 91), Color.rgb(17, 26, 54), 23));
+        ImageView heroMark = new ImageView(this);
+        heroMark.setImageResource(R.drawable.ic_music);
+        heroMark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        hero.addView(heroMark, new LinearLayout.LayoutParams(dp(58), dp(58)));
+        TextView eyebrow = text("INFOREST ORIGINAL · НОВЫЕ ОТКРЫТИЯ", 9, BLUE, true);
         TextView heading = text("Твоя музыка.\\nТвоё пространство.", 29, Color.WHITE, true);
-        TextView copy = text("Открывай новые релизы независимых артистов, собирай любимые треки и слушай музыку без лишних экранов.", 13, MUTED, false);
+        TextView copy = text("Открывай новые имена, находи любимые альбомы и слушай независимую музыку в одном месте.", 13, MUTED, false);
         Button listen = button("▶  Слушать новинки");
         listen.setOnClickListener(v -> { if (tracks.length() > 0) playTrackAt(0, tracks); });
         hero.addView(eyebrow);
@@ -566,10 +582,11 @@ public final class MainActivity extends AppCompatActivity {
     private void toast(String message) { Toast.makeText(this, message == null || message.isEmpty() ? "Не удалось выполнить действие" : message, Toast.LENGTH_SHORT).show(); }
     private String enc(String s) { try { return URLEncoder.encode(s, "UTF-8"); } catch (Exception e) { return ""; } }
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
-    private GradientDrawable round(int color, int radius) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(28,255,255,255)); return d; }
-    private LinearLayout panel() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(14),dp(14),dp(14),dp(14)); l.setBackground(round(PANEL,20)); return l; }
+    private GradientDrawable round(int color, int radius) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(34,190,222,255)); return d; }
+    private GradientDrawable roundGradient(int start, int end, int radius) { GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{start, end}); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(42,190,222,255)); return d; }
+    private LinearLayout panel() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(14),dp(14),dp(14),dp(14)); l.setBackground(roundGradient(Color.rgb(23,38,61),Color.rgb(14,24,41),20)); return l; }
     private TextView text(String value, int size, int color, boolean bold) { TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t; }
-    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(Color.WHITE); b.setAllCaps(false); b.setBackground(round(Color.rgb(35,57,85),13)); return b; }
+    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(Color.rgb(7,22,39)); b.setTypeface(Typeface.DEFAULT,Typeface.BOLD); b.setAllCaps(false); b.setBackground(roundGradient(Color.rgb(211,242,255),Color.rgb(122,190,248),13)); return b; }
     private TextView empty(String value) { TextView t = text(value,13,MUTED,false); t.setGravity(Gravity.CENTER); t.setPadding(dp(16),dp(28),dp(16),dp(28)); t.setBackground(round(PANEL,16)); return t; }
     private LinearLayout.LayoutParams marginTop(int dp) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.topMargin = dp(dp); return p; }
 
