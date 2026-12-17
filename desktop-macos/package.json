@@ -7,7 +7,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --mac dmg"
+    "dist": "electron-builder --mac dmg",
+    "check": "node --check main.cjs && node --check preload.cjs"
   },
   "devDependencies": {
     "electron": "45.8.1",
@@ -46,7 +47,8 @@
         {
           "x": 130,
           "y": 220,
-          "type": "file"
+          "type": "file",
+          "path": "INFOREST Music.app"
         },
         {
           "x": 410,
