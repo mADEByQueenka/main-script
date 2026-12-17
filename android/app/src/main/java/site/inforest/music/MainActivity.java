@@ -401,9 +401,12 @@ public final class MainActivity extends AppCompatActivity {
         content.removeAllViews();
         if (authToken.isEmpty()) {
             content.addView(empty("Войди в аккаунт, чтобы видеть избранное на всех устройствах."), marginTop(8));
-            Button login = button("Войти / зарегистрироваться");
+            Button login = button("Войти");
             login.setOnClickListener(v -> showAuthDialog(false));
             content.addView(login, marginTop(12));
+            Button register = button("Создать аккаунт");
+            register.setOnClickListener(v -> showAuthDialog(true));
+            content.addView(register, marginTop(8));
             return;
         }
         JSONArray saved = new JSONArray();
@@ -625,7 +628,16 @@ public final class MainActivity extends AppCompatActivity {
         profile.addView(text(accountName.isEmpty() ? "Твоя музыкальная страница" : accountName, 22, Color.WHITE, true), marginTop(10));
         profile.addView(text(accountEmail.isEmpty() ? "Войди, чтобы синхронизировать библиотеку." : accountEmail, 12, MUTED, false), marginTop(5));
         content.addView(profile);
-        Button action = button(authToken.isEmpty() ? "Войти / зарегистрироваться" : "Выйти из аккаунта");
+        if (authToken.isEmpty()) {
+            Button login = button("Войти");
+            login.setOnClickListener(v -> showAuthDialog(false));
+            content.addView(login, marginTop(14));
+            Button register = button("Создать аккаунт");
+            register.setOnClickListener(v -> showAuthDialog(true));
+            content.addView(register, marginTop(8));
+            return;
+        }
+        Button action = button("Выйти из аккаунта");
         action.setOnClickListener(v -> {
             if (authToken.isEmpty()) showAuthDialog(false);
             else new AlertDialog.Builder(this).setTitle("Выйти из INFOREST Music?").setNegativeButton("Отмена", null).setPositiveButton("Выйти", (d,w) -> {
