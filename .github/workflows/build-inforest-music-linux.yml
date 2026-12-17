@@ -1,0 +1,68 @@
+name: Build and publish INFOREST Music for Linux
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop-macos/**"
+      - ".github/workflows/build-inforest-music-linux.yml"
+concurrency:
+  group: inforest-music-linux-release
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop-macos/package.json
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg
+      - name: Install app dependencies
+        working-directory: desktop-macos
+        run: npm install --no-audit --no-fund
+      - name: Generate icons
+        working-directory: desktop-macos
+        run: npm run icons
+      - name: Check source
+        working-directory: desktop-macos
+        run: npm run check
+      - name: Build AppImage and deb
+        working-directory: desktop-macos
+        run: npx electron-builder --linux AppImage deb --x64
+      - name: Verify
+        working-directory: desktop-macos
+        run: |
+          set -euo pipefail
+          ls -lh dist/*.AppImage dist/*.deb dist/latest-linux.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: INFOREST-Music-Linux
+          path: |
+            desktop-macos/dist/*.AppImage
+            desktop-macos/dist/*.deb
+            desktop-macos/dist/latest-linux.yml
+            desktop-macos/dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: INFOREST-Music-Linux
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.1"
+          gh release create "$TAG" --repo "\${{ github.repository }}" --title "INFOREST Music 1.0.1" --notes "Desktop releases for Windows, macOS and Linux." || true
+          gh release upload "$TAG" dist/* --repo "\${{ github.repository }}" --clobber
