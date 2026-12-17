@@ -452,7 +452,7 @@ public final class MainActivity extends AppCompatActivity {
         content.addView(text(track.optString("title") + " — " + track.optString("artist_name"), 12, MUTED, false), marginTop(7));
 
         String synced = data.optString("syncedLyrics", "");
-        Matcher matcher = Pattern.compile("\\\\[(\\\\d{1,2}):(\\\\d{2})(?:[.:](\\\\d{1,3}))?\\\\]\\\\s*(.+)").matcher(synced);
+        Matcher matcher = Pattern.compile("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?\\]\\s*(.+)").matcher(synced);
         while (matcher.find()) {
             long fraction = 0;
             try { fraction = Long.parseLong((matcher.group(3) == null ? "0" : (matcher.group(3) + "00").substring(0, 3))); } catch (Exception ignored) {}
