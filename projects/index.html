@@ -23,7 +23,31 @@
 <style>
 :root{color-scheme:dark;--bg:#071b16;--panel:#102b21;--line:#ffffff22;--mint:#b8f4d5;--muted:#b5c8bf}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#1a4936,transparent 40%),var(--bg);color:#f4fff8;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:32px 22px 70px}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{font-weight:850;letter-spacing:.16em;text-decoration:none}.brand span{color:var(--mint)}button{border:1px solid var(--line);border-radius:13px;background:#ffffff12;color:white;padding:9px 13px}.eyebrow{color:var(--mint);letter-spacing:.18em;font-size:12px;font-weight:750;margin-top:80px}h1{font-size:clamp(44px,8vw,76px);line-height:1;margin:15px 0;letter-spacing:-.06em}.lead{color:var(--muted);max-width:680px;font-size:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:34px}.card{display:block;padding:23px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(145deg,#ffffff12,#ffffff05);text-decoration:none;min-height:180px}.card:hover{border-color:#b8f4d588;transform:translateY(-2px)}.tag{color:var(--mint);font-size:12px;letter-spacing:.13em}.card h2{font-size:22px;margin:12px 0 7px}.card p{color:var(--muted);margin:0 0 18px}.url{color:var(--mint);font-size:13px;overflow-wrap:anywhere}.foot{margin-top:42px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}.foot a{color:var(--mint)}@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s,border-color .2s}}
 </style>
-</head>
+<style id="inforest-apple-design">
+:root{color-scheme:dark;--if-bg:#080d18;--if-ink:#f4f7fc;--if-muted:#a8b4c6;--if-line:rgba(215,228,255,.12);--if-accent:#9bbcff;--if-accent-strong:#7ea8ff;--if-surface:rgba(18,27,45,.88);--if-control:rgba(255,255,255,.075);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif}
+html{background:var(--if-bg)!important;scroll-behavior:smooth;scroll-padding-top:96px}
+body{min-width:320px;background:radial-gradient(ellipse at 76% -12%,rgba(83,132,255,.18),transparent 42%),radial-gradient(ellipse at 5% 48%,rgba(30,151,185,.10),transparent 38%),var(--if-bg)!important;color:var(--if-ink)!important;font-family:inherit!important;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,h4{color:var(--if-ink)!important;font-family:inherit!important;font-weight:650!important;letter-spacing:-.052em!important;text-wrap:balance}
+p,.muted,.description,.subtitle{color:var(--if-muted)}
+a{color:inherit;text-decoration:none;text-underline-offset:4px}
+a:hover{color:#c3d8ff}
+header,.nav,.navbar,.topbar,.top,.toolbar,.sidebar,.side,.menu,[role=tablist]{background:rgba(12,19,33,.82)!important;border:1px solid var(--if-line)!important;border-radius:20px!important;backdrop-filter:blur(18px) saturate(135%)!important;-webkit-backdrop-filter:blur(18px) saturate(135%)!important;box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)!important}
+.card,.tile,.panel,.stat,.feature,.widget,.metric,.project,.country,.region,.lesson,.schedule,.homework,.profile,.release,.artist,.notice,.player,.dock,.mission,.banner,.auth-card,.modal,.wave,.promo{background:var(--if-surface)!important;border:1px solid var(--if-line)!important;border-radius:21px!important;color:var(--if-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 14px 36px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.035)!important}
+button,.btn,.button,a.button,.cta,[role=button]{min-height:44px;border:1px solid rgba(198,218,255,.18)!important;border-radius:999px!important;background:var(--if-control)!important;color:var(--if-ink)!important;font:600 14px/1.2 inherit;box-shadow:none!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important}
+button:hover,.btn:hover,.button:hover,a.button:hover,.cta:hover,[role=button]:hover{background:rgba(157,188,255,.14)!important;border-color:rgba(157,188,255,.34)!important}
+button.primary,.btn.primary,.button.primary,.btn-primary,.button-primary,.primary,[type=submit],.send,.cta.primary{background:linear-gradient(180deg,#c6dcff,#8fb5ff)!important;border-color:rgba(214,231,255,.7)!important;color:#0a1427!important;box-shadow:0 6px 18px rgba(91,137,231,.18)!important}
+input,textarea,select{min-height:42px;border:1px solid rgba(198,218,255,.16)!important;border-radius:13px!important;background:rgba(7,13,24,.88)!important;color:var(--if-ink)!important;font:inherit!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#8492a8!important}
+:focus-visible{outline:2px solid #9bbcff!important;outline-offset:3px!important}
+::selection{background:rgba(125,170,255,.32);color:#fff}
+pre,code{border-radius:10px;background:rgba(4,9,18,.72);color:#dce8ff}
+table{border-collapse:separate;border-spacing:0;border-color:var(--if-line)}
+hr{border:0;border-top:1px solid var(--if-line)}
+img,video{max-width:100%;height:auto}
+@media(max-width:760px){header,.nav,.navbar,.topbar,.top,.toolbar{border-radius:16px!important}.card,.tile,.panel,.stat,.feature,.widget,.metric,.project,.country,.region,.lesson,.schedule,.homework,.profile,.release,.artist,.notice,.player,.dock,.mission,.banner,.auth-card,.modal,.wave,.promo{border-radius:17px!important}button,.btn,.button,a.button,.cta,[role=button]{min-height:46px}}
+@media(prefers-reduced-transparency:reduce){header,.nav,.navbar,.topbar,.top,.toolbar,.sidebar,.side,.menu,[role=tablist]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#111b2d!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="https://inforest.site/">INFO<span>REST</span></a><button id="lang" type="button">RU / EN</button></header>
 <div class="eyebrow" id="eyebrow">OFFICIAL PROJECT DIRECTORY</div>
@@ -42,89 +66,6 @@
 <script>
 const ru={eyebrow:"ОФИЦИАЛЬНЫЙ КАТАЛОГ ПРОЕКТОВ",title:"Экосистема INFOREST.",lead:"Каталог официальных проектов INFOREST. У каждого проекта своё назначение; актуальную информацию смотрите на его официальном сайте."};
 let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ru":"en";document.documentElement.lang=lang;for(const k of ["eyebrow","title","lead"])document.getElementById(k).textContent=lang==="ru"?ru[k]:({eyebrow:"OFFICIAL PROJECT DIRECTORY",title:"The INFOREST ecosystem.",lead:"A directory of official projects created under the INFOREST name. Open a project using its direct official link."})[k];document.getElementById("lang").textContent=lang==="ru"?"EN / RU":"RU / EN"};
-</script><script>
-(() => {
-  const selectors = {
-    tabs: 'nav, .navlinks, .links, .sidebar nav, .tabs, [role="tablist"]',
-    button: 'button, .btn, a.button, a.primary, [role="button"]',
-    panel: '.card, .panel, .glass, .mission, .banner, .modal, .player, .stat, .feature, .wave, .auth-card, .hero, .notice, .side, .topbar, .nav'
-  };
-  let frame = 0;
-  let started = false;
-  const apply = () => {
-    frame = 0;
-    document.querySelectorAll(selectors.tabs).forEach(el => {
-      if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'tabs');
-    });
-    document.querySelectorAll(selectors.button).forEach(el => {
-      if (!el.hasAttribute('data-glass') && !el.closest('[data-glass="tabs"]')) el.setAttribute('data-glass', 'button');
-    });
-    document.querySelectorAll(selectors.panel).forEach(el => {
-      if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'panel');
-    });
-    document.querySelectorAll('[data-glass]:not([data-glass-ready])').forEach(el => {
-      el.style.setProperty('--glass-bezel', '18');
-      el.style.setProperty('--glass-depth', '30');
-      el.style.setProperty('--glass-gap', '7');
-      el.style.setProperty('--glass-blur', '3');
-      el.style.setProperty('--glass-saturate', '1.35');
-      el.style.setProperty('--glass-shine', '.24');
-      el.style.setProperty('--glass-shade', '.09');
-      el.setAttribute('data-glass-ready', '');
-    });
-    window.LiquidGlass?.auto?.();
-  };
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(apply);
-  };
-  const load = () => {
-    if (started || !document.body) return;
-    started = true;
-    schedule();
-    const observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true });
-  };
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js';
-  script.async = true;
-  script.onload = load;
-  script.onerror = () => {
-    document.documentElement.classList.add('liquid-glass-fallback');
-    load();
-  };
-  document.head.appendChild(script);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', load, { once: true });
-  } else {
-    load();
-  }
-})();
 </script>
-<style>
-@media (prefers-reduced-transparency: reduce) {
-  [data-glass] { --glass-amount: 0; background-color: var(--glass-solid, rgba(24,30,45,.92)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-glass="tabs"], [data-glass="button"], [data-glass="switch"], [data-glass="slider"] { --glass-drop-speed: 0; }
-}
 
-/* Liquid Glass fallback + accessible interaction states */
-[data-glass="tabs"], [data-glass="panel"], [data-glass="button"] {
-  border-color: var(--glass-border, rgba(210,240,255,.20));
-  background-image: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  backdrop-filter: blur(26px) saturate(165%);
-  box-shadow: inset 0 1px rgba(255,255,255,.20), 0 16px 42px rgba(0,0,0,.13);
-}
-[data-glass="button"] { transition: transform .18s ease, border-color .18s ease, filter .18s ease; }
-[data-glass="button"]:hover { transform: translateY(-1px); filter: brightness(1.08); }
-[data-glass]:focus-visible { outline: 2px solid var(--glass-focus, #9df8f2); outline-offset: 3px; }
-@media (prefers-reduced-transparency: reduce) {
-  [data-glass] { -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; background-color: var(--glass-solid, rgba(10,25,42,.94)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-glass] { transition: none !important; }
-}
-
-</style>
 </body></html>
