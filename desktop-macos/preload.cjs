@@ -1,6 +1,6 @@
 'use strict';
 
-const { ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');\n\ncontextBridge.exposeInMainWorld('iforestDesktop', Object.freeze({\n  getSystemInfo: () => ipcRenderer.invoke('iforest-music:system-info')\n}));
 
 let lastStateKey = '';
 
