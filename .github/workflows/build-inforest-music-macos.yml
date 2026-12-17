@@ -27,6 +27,9 @@ jobs:
       - name: Generate icons
         working-directory: desktop-macos
         run: npm run icons
+      - name: Enable the macOS Terminal launcher
+        working-directory: desktop-macos
+        run: chmod +x bin/inforest-music
       - name: Create ICNS
         working-directory: desktop-macos
         run: |
