@@ -2,7 +2,7 @@
   "name": "inforest-music-desktop",
   "version": "1.0.4",
   "private": true,
-  "description": "Native-feeling local desktop music player",
+  "description": "inforest music desktop player",
   "main": "main.cjs",
   "license": "UNLICENSED",
   "scripts": {
@@ -124,5 +124,6 @@
   "homepage": "https://music.inforest.site/",
   "dependencies": {
     "electron-updater": "^6.6.2"
-  }
+  },
+  "productName": "inforest music"
 }
