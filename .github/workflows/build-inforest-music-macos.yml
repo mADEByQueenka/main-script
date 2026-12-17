@@ -1,4 +1,4 @@
-name: Build INFOREST Music for macOS
+name: Build and publish INFOREST Music for macOS
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       - ".github/workflows/build-inforest-music-macos.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -52,3 +52,32 @@ jobs:
           path: desktop-macos/dist/*.dmg
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    name: Publish permanent download links
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Intel build
+        uses: actions/download-artifact@v4
+        with:
+          name: INFOREST-Music-macOS-x64
+          path: desktop-macos/dist
+
+      - name: Download Apple Silicon build
+        uses: actions/download-artifact@v4
+        with:
+          name: INFOREST-Music-macOS-arm64
+          path: desktop-macos/dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" desktop-macos/dist/*.dmg \
+            --repo "${{ github.repository }}" \
+            --title "INFOREST Music 1.0.0" \
+            --notes "INFOREST Music for macOS. Includes separate Intel x64 and Apple Silicon arm64 installers with synchronized Touch Bar lyrics." \
+            --latest
