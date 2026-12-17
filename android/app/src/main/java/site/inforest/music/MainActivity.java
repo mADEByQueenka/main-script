@@ -24,6 +24,7 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.util.LruCache;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -58,6 +59,11 @@ public final class MainActivity extends AppCompatActivity {
     private static final int PANEL = Color.rgb(18, 30, 50);
     private static final int BLUE = Color.rgb(142, 216, 255);
     private static final int MUTED = Color.rgb(151, 169, 193);
+    private int currentAccent = BLUE;
+    private LinearLayout rootLayout, miniPlayer;
+    private final LruCache<String, Bitmap> imageCache = new LruCache<String, Bitmap>(Math.max(2048, (int)(Runtime.getRuntime().maxMemory()/1024/16))) {
+        @Override protected int sizeOf(String key, Bitmap value) { return Math.max(1, value.getByteCount()/1024); }
+    };
 
     private final ExecutorService io = Executors.newFixedThreadPool(4);
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -111,6 +117,7 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BG);
+        rootLayout = root;
         root.setPadding(dp(17), dp(14), dp(17), dp(9));
 
         LinearLayout header = new LinearLayout(this);
@@ -169,6 +176,7 @@ public final class MainActivity extends AppCompatActivity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout mini = new LinearLayout(this);
+        miniPlayer = mini;
         mini.setGravity(Gravity.CENTER_VERTICAL);
         mini.setPadding(dp(10), dp(8), dp(10), dp(8));
         mini.setBackground(roundGradient(Color.rgb(25, 43, 68), Color.rgb(14, 24, 42), 18));
@@ -252,7 +260,6 @@ public final class MainActivity extends AppCompatActivity {
                     status.setText("Подключено");
                     status.setTextColor(Color.rgb(112, 220, 167));
                     if ("home".equals(currentTab)) renderHome();
-                    prefetchLyrics();
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> status.setText("Нет соединения"));
@@ -266,8 +273,11 @@ public final class MainActivity extends AppCompatActivity {
         hero.setBackground(roundGradient(Color.rgb(27, 54, 91), Color.rgb(17, 26, 54), 23));
         ImageView heroMark = new ImageView(this);
         heroMark.setImageResource(R.drawable.ic_music);
-        heroMark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        heroMark.setScaleType(ImageView.ScaleType.CENTER_CROP);
         hero.addView(heroMark, new LinearLayout.LayoutParams(dp(58), dp(58)));
+        JSONObject firstTrack = tracks.optJSONObject(0);
+        String heroCover = coverUrl(firstTrack, false);
+        if (!heroCover.isEmpty()) loadImage(heroCover, heroMark, true);
         TextView eyebrow = text("INFOREST ORIGINAL · НОВЫЕ ОТКРЫТИЯ", 9, BLUE, true);
         TextView heading = text("Твоя музыка.\\nТвоё пространство.", 29, Color.WHITE, true);
         TextView copy = text("Открывай новые имена, находи любимые альбомы и слушай независимую музыку в одном месте.", 13, MUTED, false);
@@ -319,8 +329,8 @@ public final class MainActivity extends AppCompatActivity {
         cover.setImageResource(R.drawable.ic_music);
         cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         row.addView(cover, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        String coverUrl = track.optString("cover_url", "");
-        if (!coverUrl.isEmpty()) loadImage(BASE + coverUrl, cover);
+        String imageUrl = coverUrl(track, false);
+        if (!imageUrl.isEmpty()) loadImage(imageUrl, cover);
 
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
@@ -345,8 +355,8 @@ public final class MainActivity extends AppCompatActivity {
             image.setImageResource(R.drawable.ic_music);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             card.addView(image, new LinearLayout.LayoutParams(dp(110), dp(110)));
-            String imagePath = item.optString("cover_url", "");
-            if (!imagePath.isEmpty()) loadImage(BASE + imagePath, image);
+            String imagePath = coverUrl(item, isAlbum);
+            if (!imagePath.isEmpty()) loadImage(imagePath, image);
             TextView title = text(isAlbum ? item.optString("title") : item.optString("artist_name"), 13, Color.WHITE, true);
             TextView subtitle = text(isAlbum ? item.optString("artist_name") : "Артист INFOREST", 11, MUTED, false);
             card.addView(title, marginTop(8));
@@ -399,6 +409,9 @@ public final class MainActivity extends AppCompatActivity {
         String artist = currentTrack.optString("artist_name", "Артист");
         playerTitle.setText(title);
         playerArtist.setText(artist);
+        String cover = coverUrl(currentTrack, false);
+        if (!cover.isEmpty()) loadImage(cover, playerCover, true);
+        else { playerCover.setImageResource(R.drawable.ic_music); applyArtworkTheme(null); }
         player.setMediaItem(MediaItem.fromUri(BASE + "/v1/tracks/" + Uri.encode(id) + "/stream"));
         player.prepare();
         player.play();
@@ -531,18 +544,103 @@ public final class MainActivity extends AppCompatActivity {
         } finally { c.disconnect(); }
     }
 
-    private void loadImage(String url, ImageView view) {
+    private String coverUrl(JSONObject item, boolean album) {
+        if (item == null) return "";
+        String direct = item.optString("cover_url", "");
+        if (!direct.isEmpty()) return direct.startsWith("http") ? direct : BASE + direct;
+        String id = item.optString("id", "");
+        if (!item.optString("cover_key", "").isEmpty() && !id.isEmpty())
+            return BASE + (album ? "/v1/albums/" : "/v1/tracks/") + Uri.encode(id) + "/cover";
+        String albumId = item.optString("album_id", "");
+        if (!album && !albumId.isEmpty() && !item.optString("album_cover_key", "").isEmpty())
+            return BASE + "/v1/albums/" + Uri.encode(albumId) + "/cover";
+        return "";
+    }
+
+    private void loadImage(String url, ImageView view) { loadImage(url, view, false); }
+
+    private void loadImage(String url, ImageView view, boolean updateTheme) {
+        if (url == null || url.isEmpty() || view == null) return;
+        view.setTag(url);
+        Bitmap cached = imageCache.get(url);
+        if (cached != null) {
+            view.setImageBitmap(cached);
+            if (updateTheme) applyArtworkTheme(cached);
+            return;
+        }
         io.execute(() -> {
             HttpURLConnection c = null;
             try {
                 c = (HttpURLConnection) new URL(url).openConnection();
-                c.setConnectTimeout(7000); c.setReadTimeout(7000);
-                try (InputStream in = c.getInputStream()) {
-                    Bitmap bmp = BitmapFactory.decodeStream(in);
-                    if (bmp != null) runOnUiThread(() -> view.setImageBitmap(bmp));
+                c.setConnectTimeout(7000); c.setReadTimeout(9000); c.setUseCaches(true);
+                byte[] bytes;
+                try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192]; int n;
+                    while ((n = in.read(buffer)) > 0) { out.write(buffer, 0, n); if (out.size() > 5*1024*1024) break; }
+                    bytes = out.toByteArray();
+                }
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+                int sample = 1;
+                while (bounds.outWidth/sample > 512 || bounds.outHeight/sample > 512) sample *= 2;
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                options.inSampleSize = sample;
+                options.inPreferredConfig = Bitmap.Config.RGB_565;
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+                if (bitmap != null) {
+                    imageCache.put(url, bitmap);
+                    runOnUiThread(() -> {
+                        if (url.equals(view.getTag())) {
+                            view.setImageBitmap(bitmap);
+                            if (updateTheme) applyArtworkTheme(bitmap);
+                        }
+                    });
                 }
             } catch (Exception ignored) {
             } finally { if (c != null) c.disconnect(); }
+        });
+    }
+
+    private int blend(int base, int accent, float amount) {
+        int r = Math.round(Color.red(base)*(1-amount)+Color.red(accent)*amount);
+        int g = Math.round(Color.green(base)*(1-amount)+Color.green(accent)*amount);
+        int b = Math.round(Color.blue(base)*(1-amount)+Color.blue(accent)*amount);
+        return Color.rgb(r,g,b);
+    }
+
+    private void applyArtworkTheme(Bitmap bitmap) {
+        int accent = BLUE;
+        if (bitmap != null && !bitmap.isRecycled()) {
+            float best = -1f;
+            for (int y=0; y<bitmap.getHeight(); y+=Math.max(1,bitmap.getHeight()/20)) {
+                for (int x=0; x<bitmap.getWidth(); x+=Math.max(1,bitmap.getWidth()/20)) {
+                    int color = bitmap.getPixel(x,y);
+                    int hi = Math.max(Color.red(color),Math.max(Color.green(color),Color.blue(color)));
+                    int lo = Math.min(Color.red(color),Math.min(Color.green(color),Color.blue(color)));
+                    float saturation = hi == 0 ? 0f : (hi-lo)/(float)hi;
+                    float light = (Color.red(color)+Color.green(color)+Color.blue(color))/3f;
+                    if (Color.alpha(color)<150 || saturation<.22f || light<36f || light>232f) continue;
+                    float score = saturation*(1f-Math.abs(light-132f)/180f);
+                    if (score>best) { best=score; accent=color; }
+                }
+            }
+            float light=(Color.red(accent)+Color.green(accent)+Color.blue(accent))/3f;
+            if(light<90f) accent=blend(accent,Color.WHITE,.22f);
+            if(light>205f) accent=blend(accent,Color.BLACK,.16f);
+        }
+        currentAccent=accent;
+        int finalAccent=accent;
+        runOnUiThread(() -> {
+            if(rootLayout!=null) rootLayout.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{blend(BG,finalAccent,.22f),BG}));
+            if(miniPlayer!=null) miniPlayer.setBackground(roundGradient(blend(PANEL,finalAccent,.32f),blend(BG,finalAccent,.16f),18));
+            if(seek!=null){
+                seek.setProgressTintList(android.content.res.ColorStateList.valueOf(finalAccent));
+                seek.setThumbTintList(android.content.res.ColorStateList.valueOf(finalAccent));
+            }
+            if(playPause!=null) playPause.setTextColor(finalAccent);
+            getWindow().setStatusBarColor(blend(BG,finalAccent,.18f));
+            getWindow().setNavigationBarColor(BG);
         });
     }
 
@@ -586,7 +684,7 @@ public final class MainActivity extends AppCompatActivity {
     private GradientDrawable roundGradient(int start, int end, int radius) { GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{start, end}); d.setCornerRadius(dp(radius)); d.setStroke(dp(1), Color.argb(42,190,222,255)); return d; }
     private LinearLayout panel() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(14),dp(14),dp(14),dp(14)); l.setBackground(roundGradient(Color.rgb(23,38,61),Color.rgb(14,24,41),20)); return l; }
     private TextView text(String value, int size, int color, boolean bold) { TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t; }
-    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(Color.rgb(7,22,39)); b.setTypeface(Typeface.DEFAULT,Typeface.BOLD); b.setAllCaps(false); b.setBackground(roundGradient(Color.rgb(211,242,255),Color.rgb(122,190,248),13)); return b; }
+    private Button button(String value) { Button b = new Button(this); b.setText(value); b.setTextSize(12); b.setTextColor(BG); b.setTypeface(Typeface.DEFAULT,Typeface.BOLD); b.setAllCaps(false); int light=blend(currentAccent,Color.WHITE,.22f); b.setBackground(roundGradient(light,blend(light,BG,.18f),13)); return b; }
     private TextView empty(String value) { TextView t = text(value,13,MUTED,false); t.setGravity(Gravity.CENTER); t.setPadding(dp(16),dp(28),dp(16),dp(28)); t.setBackground(round(PANEL,16)); return t; }
     private LinearLayout.LayoutParams marginTop(int dp) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.topMargin = dp(dp); return p; }
 

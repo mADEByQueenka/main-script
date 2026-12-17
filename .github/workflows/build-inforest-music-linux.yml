@@ -63,6 +63,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.0.2"
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.2" --notes "Desktop releases for Windows, macOS and Linux." || true
+          TAG="v1.0.3"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.3" --notes "Desktop releases for Windows, macOS and Linux." || true
           gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber

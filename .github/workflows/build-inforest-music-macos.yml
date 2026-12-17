@@ -58,7 +58,7 @@ jobs:
         working-directory: desktop-macos
         run: |
           set -euo pipefail
-          ls -lh dist/INFOREST-Music-1.0.2-*.dmg dist/*-mac.zip dist/latest-mac.yml
+          ls -lh dist/INFOREST-Music-1.0.3-*.dmg dist/*-mac.zip dist/latest-mac.yml
       - uses: actions/upload-artifact@v4
         with:
           name: INFOREST-Music-macOS
@@ -82,6 +82,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.0.2"
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.2" --notes "Desktop releases for Windows, macOS and Linux." || true
+          TAG="v1.0.3"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "INFOREST Music 1.0.3" --notes "Desktop releases for Windows, macOS and Linux." || true
           gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber

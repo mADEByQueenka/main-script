@@ -1,6 +1,6 @@
 {
   "name": "inforest-music-desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Native-feeling local desktop music player",
   "main": "main.cjs",
