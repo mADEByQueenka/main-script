@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, TouchBar, ipcMain, shell, Menu } = require('electron');
 const path = require('node:path');
+const os = require('node:os');
 
 const MUSIC_URL = 'https://music.inforest.site/';
 const TRUSTED_SUFFIX = '.inforest.site';
@@ -176,8 +177,8 @@ function createWindow() {
     show: false,
     title: 'INFOREST Music',
     backgroundColor: '#080E18',
-    titleBarStyle: 'hiddenInset',
-    autoHideMenuBar: false,
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    autoHideMenuBar: process.platform === 'win32',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -235,11 +236,29 @@ function createWindow() {
   });
 }
 
-ipcMain.handle('iforest-music:system-info', () => ({
-  platform: process.platform,
-  version: process.getSystemVersion(),
-  arch: process.arch
-}));
+ipcMain.handle('iforest-music:system-info', () => {
+  const platformNames = {
+    darwin: 'macOS',
+    win32: 'Windows',
+    linux: 'Linux'
+  };
+  const architectureNames = {
+    x64: 'x64',
+    arm64: 'ARM64',
+    ia32: 'x86'
+  };
+
+  return {
+    isDesktopApp: true,
+    platform: process.platform,
+    platformName: platformNames[process.platform] || process.platform,
+    version: process.getSystemVersion(),
+    arch: process.arch,
+    architecture: architectureNames[process.arch] || process.arch,
+    nativeArch: typeof os.machine === 'function' ? os.machine() : process.arch,
+    appVersion: app.getVersion()
+  };
+});
 
 ipcMain.on('iforest-music:state', (event, payload) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) return;
