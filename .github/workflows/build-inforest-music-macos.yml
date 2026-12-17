@@ -104,8 +104,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" dist/*.dmg \
+          gh release create "$TAG" dist/* \
             --repo "${{ github.repository }}" \
             --title "INFOREST Music 1.0.0" \
-            --notes "INFOREST Music for macOS. Includes Intel x64 and Apple Silicon arm64 installers with synchronized Touch Bar lyrics." \
+            --notes "INFOREST Music for macOS. Includes Intel x64 and Apple Silicon arm64 installers, updater metadata, and synchronized Touch Bar lyrics." \
             --latest
