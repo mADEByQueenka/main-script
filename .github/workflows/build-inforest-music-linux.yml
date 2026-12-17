@@ -34,7 +34,7 @@ jobs:
         run: npm run check
       - name: Build AppImage and deb
         working-directory: desktop-macos
-        run: npx electron-builder --linux AppImage deb --x64
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
       - name: Verify
         working-directory: desktop-macos
         run: |
