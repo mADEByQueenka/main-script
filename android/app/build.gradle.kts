@@ -15,6 +15,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    buildFeatures { buildConfig = true }
     buildTypes {
         release { isMinifyEnabled = false }
         debug { applicationIdSuffix = ".debug" }
