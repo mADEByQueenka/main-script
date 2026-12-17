@@ -42,4 +42,49 @@
 <script>
 const ru={eyebrow:"ОФИЦИАЛЬНЫЙ КАТАЛОГ ПРОЕКТОВ",title:"Экосистема INFOREST.",lead:"Каталог официальных проектов INFOREST. У каждого проекта своё назначение; актуальную информацию смотрите на его официальном сайте."};
 let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ru":"en";document.documentElement.lang=lang;for(const k of ["eyebrow","title","lead"])document.getElementById(k).textContent=lang==="ru"?ru[k]:({eyebrow:"OFFICIAL PROJECT DIRECTORY",title:"The INFOREST ecosystem.",lead:"A directory of official projects created under the INFOREST name. Open a project using its direct official link."})[k];document.getElementById("lang").textContent=lang==="ru"?"EN / RU":"RU / EN"};
-</script></body></html>
+</script><script>
+(() => {
+  const selectors = {
+    tabs: 'nav, .navlinks, .links, .sidebar nav, .tabs, [role="tablist"]',
+    button: 'button, .btn, a.button, a.primary, [role="button"]',
+    panel: '.card, .panel, .glass, .mission, .banner, .modal, .player, .stat, .feature, .wave, .auth-card, .hero, .notice'
+  };
+  const apply = () => {
+    document.querySelectorAll(selectors.tabs).forEach(el => { if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'tabs'); });
+    document.querySelectorAll(selectors.button).forEach(el => {
+      if (!el.hasAttribute('data-glass') && !el.closest('[data-glass="tabs"]')) el.setAttribute('data-glass', 'button');
+    });
+    document.querySelectorAll(selectors.panel).forEach(el => { if (!el.hasAttribute('data-glass')) el.setAttribute('data-glass', 'panel'); });
+    document.querySelectorAll('[data-glass]').forEach(el => {
+      el.style.setProperty('--glass-bezel', '18');
+      el.style.setProperty('--glass-depth', '30');
+      el.style.setProperty('--glass-gap', '7');
+      el.style.setProperty('--glass-blur', '3');
+      el.style.setProperty('--glass-saturate', '1.35');
+      el.style.setProperty('--glass-shine', '.24');
+      el.style.setProperty('--glass-shade', '.09');
+    });
+  };
+  const load = () => {
+    apply();
+    const observer = new MutationObserver(() => { apply(); window.LiquidGlass?.auto?.(); });
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.LiquidGlass?.auto?.();
+  };
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js';
+  script.onload = load;
+  script.onerror = () => { document.documentElement.classList.add('liquid-glass-fallback'); apply(); };
+  document.head.appendChild(script);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { if (script.readyState === 'complete') load(); }, { once: true });
+})();
+</script>
+<style>
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass] { --glass-amount: 0; background-color: var(--glass-solid, rgba(24,30,45,.92)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-glass="tabs"], [data-glass="button"], [data-glass="switch"], [data-glass="slider"] { --glass-drop-speed: 0; }
+}
+</style>
+</body></html>
